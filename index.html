@@ -182,7 +182,6 @@
     <aside class="sidebar">
       <div class="topbar">
         <strong>6-d chat</strong>
-        <!-- Qizil belgilangan joy: faqat adminda -->
         <select id="adminAccountSelect" style="display:none; max-width:155px;" title="Akkaunt ko'rish (read-only)">
           <option value="">Akkaunt ko‘rish...</option>
         </select>
@@ -211,11 +210,9 @@
         <button id="exitInspectBtn" type="button">Rejimdan chiqish</button>
       </div>
 
-      <!-- Mafia paneli -->
       <div id="mafiaPanel" class="mafia-panel">
         <strong id="mafiaStatus">Mafia: raund 1 • lobby</strong>
 
-        <!-- O'yinchi amallari -->
         <button id="voteYesBtn" type="button">Ovoz: Ha</button>
         <button id="voteNoBtn" type="button">Ovoz: Yo‘q</button>
 
@@ -233,7 +230,6 @@
         </select>
         <button id="dayVoteBtn" type="button">Ovoz berish</button>
 
-        <!-- Faqat admin boshqaruvi -->
         <span id="mafiaAdminControls" style="display:none; gap:6px; align-items:center;">
           <select id="phaseSelect">
             <option value="lobby">lobby</option>
@@ -268,7 +264,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAASq75VT86siqtW3toFZkakkGjpMihkf-I",
+      apiKey: "AIzaSyAASq75VT86siqtW3toFZakGjpMihkf-I",
       authDomain: "d-chat-b105d.firebaseapp.com",
       projectId: "d-chat-b105d",
       storageBucket: "d-chat-b105d.firebasestorage.app",
@@ -481,7 +477,6 @@
       });
     }
 
-    // Mafia harakatlari (faqat haqiqiy currentUid nomidan)
     async function sendVote(answer) {
       if (isInspectMode() || activeRoom !== "mafia") return;
       await setDoc(doc(db, "games", "current", "votes", currentUid), {
