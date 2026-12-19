@@ -1,1103 +1,660 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f1720">
-<title>6-d chat</title>
-<style>
-  :root{--bg:#0f1720;--panel:#182230;--soft:#233040;--line:#2a3b52;--ink:#eef3f8;--dim:#93a4b8;--blue:#2f8cff;--mine:#1f5fae;--red:#c9384e;--green:#238652}
-  :root[data-theme=light]{--bg:#e9eef4;--panel:#fff;--soft:#edf1f6;--line:#d5dee8;--ink:#15212e;--dim:#5c6d80;--mine:#cfe4ff}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);height:100dvh;overflow:hidden}
-  [hidden]{display:none!important}
-  input,button,select,textarea{font:inherit;color:inherit;border:0;border-radius:10px;padding:11px 13px}
-  input,select,textarea{background:var(--soft);min-width:0}
-  button{background:var(--blue);color:#fff;cursor:pointer}
-  button:disabled{opacity:.5;cursor:default}
-  :focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-  .ghost{background:var(--soft);color:var(--ink)}
-  .danger{background:var(--red)}
-  .ok{background:var(--green)}
-  .sm{padding:6px 10px;font-size:13px;border-radius:8px}
-
-  #loginForm{display:flex;flex-direction:column;gap:12px;max-width:340px;height:100%;margin:auto;padding:24px;justify-content:center}
-  .logo{width:64px;height:64px;border-radius:18px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;margin:0 auto}
-  #loginForm h2{text-align:center}
-  #error{color:#ff6b6b;min-height:20px;font-size:14px}
-
-  #chat{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%;max-width:1100px;margin:auto}
-  aside{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-right:1px solid var(--line)}
-  .side-head{display:flex;align-items:center;gap:8px;padding:10px}
-  .side-head b{flex:1;font-size:18px}
-  .icon{padding:8px 11px}
-  #roomSearch{margin:0 10px 8px}
-  #roomList{flex:1;overflow-y:auto;padding:0 6px 10px}
-  .room{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;color:var(--ink);padding:8px}
-  .room:hover,.room.on{background:var(--soft)}
-  .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
-  .av{position:relative;background-size:cover;background-position:center}
-  .av.on-line::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#35d07f;border:2px solid var(--panel)}
-  .av.mini{display:inline-grid;width:22px;height:22px;font-size:11px;margin-right:6px;vertical-align:middle}
-  .av.mini.on-line::after{width:8px;height:8px;border-width:1px}
-  .av.big{width:88px;height:88px;font-size:32px;align-self:center}
-  .title{flex:1;min-width:0}
-  .title small{display:block;font-size:12px;color:var(--dim)}
-  .room-text{flex:1;min-width:0}
-  .room-text span,.room-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .room-text small{color:var(--dim);font-size:12px}
-  .dot{width:11px;height:11px;border-radius:50%;background:var(--blue);flex:none}
-  .room.unread span{font-weight:700}
-
-  main{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
-  .top{display:flex;align-items:center;gap:8px;padding:10px;background:var(--panel);border-bottom:1px solid var(--line)}
-  .top h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
-  #back{display:none}
-  #msgSearch{margin:8px 10px 0}
-  #messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
-  #messages>.ghost{align-self:center;font-size:13px}
-  .day{align-self:center;font-size:12px;color:var(--dim);background:var(--panel);padding:3px 12px;border-radius:20px;margin:6px 0}
-  .empty{margin:auto;color:var(--dim);text-align:center}
-  .msg{max-width:min(80%,520px);padding:7px 11px;border-radius:14px 14px 14px 4px;background:var(--soft);align-self:flex-start;overflow-wrap:anywhere;cursor:pointer}
-  .msg.mine{align-self:flex-end;background:var(--mine);border-radius:14px 14px 4px 14px;color:#fff}
-  :root[data-theme=light] .msg:not(.mine){background:#fff}
-  :root[data-theme=light] .msg.mine{color:var(--ink)}
-  .msg.flash{outline:2px solid var(--blue)}
-  .who{font-size:12px;font-weight:700;margin-bottom:2px}
-  .body{white-space:pre-wrap}
-  .body a{color:inherit}
-  .msg img{display:block;max-width:100%;max-height:300px;border-radius:10px;margin:3px 0}
-  .meta{font-size:11px;text-align:right;color:inherit}
-  .meta .del{background:none;color:inherit;padding:0 2px 0 8px;font-size:13px;opacity:.7}
-  .meta .del:hover{opacity:1}
-  .quote{border-left:3px solid #7cc0ff;background:rgba(0,0,0,.18);padding:4px 8px;border-radius:6px;margin-bottom:4px;font-size:12px}
-  .quote strong{display:block;font-size:11px}
-  .reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-  .reacts button{padding:2px 8px;font-size:13px;border-radius:20px;background:rgba(127,127,127,.25);color:inherit}
-  .reacts button.me{box-shadow:0 0 0 1px var(--blue)}
-  #down{position:absolute;right:14px;bottom:76px;border-radius:50%;width:42px;height:42px;padding:0;box-shadow:0 3px 12px rgba(0,0,0,.35)}
-  .fwd{font-size:11px;font-style:italic;opacity:.75;margin-bottom:2px}
-  .filecard{display:flex;align-items:center;gap:8px;background:rgba(127,127,127,.18);padding:8px 10px;border-radius:10px;color:inherit;text-decoration:none;margin:3px 0}
-  .filecard span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
-  .msg audio{display:block;max-width:220px;margin:3px 0}
-  .vote-note{font-size:12px;opacity:.85;margin-top:4px;white-space:pre-line}
-  .vote-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-  .vote-row button{padding:5px 12px;font-size:13px}
-  #emojiPanel{position:absolute;left:10px;right:10px;bottom:72px;max-height:220px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:5}
-  #emojiPanel button{background:none;padding:6px 0;font-size:20px;border-radius:8px}
-  #emojiPanel button:hover{background:var(--soft)}
-
-  .banner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--panel);border-left:3px solid var(--blue);font-size:13px}
-  .banner span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .banner button{padding:4px 9px}
-  .block-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
-  #sendForm{display:flex;gap:6px;align-items:flex-end;padding:10px;background:var(--panel);padding-bottom:max(10px,env(safe-area-inset-bottom))}
-  #text{flex:1;resize:none;max-height:130px;line-height:1.35}
-  #banScreen{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
-  .ban-card{max-width:440px;width:100%;background:#2a1218;border:1px solid #6b2433;color:#ffd6dd;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}
-
-  dialog{margin:auto;width:min(420px,calc(100% - 32px));max-height:90dvh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px}
-  dialog::backdrop{background:rgba(0,0,0,.6)}
-  dialog[open]{display:flex;flex-direction:column;gap:10px}
-  .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-  .ban-row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--soft);padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:6px}
-  .blocked-list{display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto}
-  #emojiRow button{font-size:20px;padding:8px 10px}
-  #viewer img{max-width:100%;max-height:75dvh;object-fit:contain}
-  #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:90%;font-size:14px}
-  .status-pre{white-space:pre-line;line-height:1.45;font-size:14px}
-
-  @media (max-width:720px){
-    #chat{grid-template-columns:minmax(0,1fr)}
-    main{display:none}
-    #chat.in-room aside{display:none}
-    #chat.in-room main{display:flex}
-    #back{display:block}
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-d chat</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .app {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      height: 100vh;
+    }
+    .sidebar {
+      border-right: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: #111827;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      padding: 8px 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #fff;
+    }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .chat-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .chat-item:hover, .chat-item.active {
+      background: #1e293b;
+    }
+    .chat-area {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .inspect-bar {
+      display: none;
+      padding: 8px 14px;
+      background: #3b1d24;
+      color: #fecdd3;
+      font-size: 13px;
+      border-bottom: 1px solid #7f1d1d;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mafia-panel {
+      display: none;
+      padding: 10px 14px;
+      background: #171936;
+      border-bottom: 1px solid #312e81;
+      font-size: 13px;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mafia-panel.show { display: flex; }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      max-width: 72%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #1e293b;
+      word-break: break-word;
+    }
+    .msg.mine {
+      align-self: flex-end;
+      background: #2563eb;
+    }
+    .msg.bot {
+      align-self: center;
+      background: #312e81;
+      font-size: 13px;
+    }
+    .msg-meta {
+      font-size: 11px;
+      opacity: 0.75;
+      margin-bottom: 3px;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid #1e293b;
+      background: #111827;
+    }
+    .composer input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #fff;
+    }
+    select, button {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      cursor: pointer;
+    }
+    button.danger {
+      background: #7f1d1d;
+      border-color: #991b1b;
+    }
+    button.primary {
+      background: #4338ca;
+      border-color: #4f46e5;
+    }
+    .locked {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .auth-box {
+      max-width: 360px;
+      margin: 80px auto;
+      padding: 20px;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      background: #111827;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .auth-box input {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0b1220;
+      color: #fff;
+    }
+  </style>
 </head>
 <body>
+  <div id="authScreen" class="auth-box">
+    <h3 style="margin:0;">6-d chat kirish</h3>
+    <input id="loginInput" type="text" placeholder="login (masalan: sh.abdulloh)" />
+    <input id="passwordInput" type="password" placeholder="Parol" />
+    <button id="loginBtn" type="button">Kirish</button>
+    <div id="authError" style="color:#fca5a5; font-size:13px;"></div>
+  </div>
 
-<form id="loginForm">
-  <div class="logo">6-d</div>
-  <h2>6-d chat</h2>
-  <input id="login" placeholder="Login" autocomplete="username" autocapitalize="none" required>
-  <input id="password" type="password" placeholder="Parol" autocomplete="current-password" required>
-  <button id="loginBtn">Kirish</button>
-  <p id="error" role="alert"></p>
-</form>
-
-<div id="chat" hidden>
-  <aside>
-    <div class="side-head">
-      <b>6-d chat</b>
-      <button type="button" class="danger sm" id="banMenuBtn" title="Admin ban" hidden>🛡️ Ban</button>
-      <button type="button" class="ghost icon" id="settingsBtn" title="Sozlamalar">⚙️</button>
-    </div>
-    <input id="roomSearch" placeholder="🔍 Odam qidirish">
-    <nav id="roomList"></nav>
-  </aside>
-
-  <main>
-    <div class="top">
-      <button type="button" class="ghost icon" id="back" aria-label="Orqaga">←</button>
-      <div class="av" id="roomAv"></div>
-      <div class="title"><h3 id="roomTitle"></h3><small id="roomStatus"></small></div>
-      <button type="button" class="ghost sm" id="blockBtn" hidden>⛔ Bloklash</button>
-      <button type="button" class="ghost icon" id="mafiaBtn" title="Mafia o'yini" hidden>🎲</button>
-      <button type="button" class="ghost icon" id="searchBtn" title="Xabar qidirish">🔍</button>
-    </div>
-    <input id="msgSearch" placeholder="Xabarlardan qidirish..." hidden>
-    <div id="banScreen" hidden>
-      <div class="ban-card">
-        <h3>🚫 Kirish va yozish cheklangan</h3>
-        <p id="banReasonText"></p>
-        <small id="banTimeText"></small>
+  <div id="appScreen" class="app" style="display:none;">
+    <aside class="sidebar">
+      <div class="topbar">
+        <strong>6-d chat</strong>
+        <!-- Qizil belgilangan joy: faqat adminda -->
+        <select id="adminAccountSelect" style="display:none; max-width:155px;" title="Akkaunt ko'rish (read-only)">
+          <option value="">Akkaunt ko‘rish...</option>
+        </select>
+        <button id="banBtn" class="danger" type="button" style="display:none;">Ban</button>
       </div>
-    </div>
-    <div id="messages" aria-live="polite"></div>
-    <button type="button" id="down" title="Pastga" hidden>↓</button>
-    <div class="banner" id="banner" hidden>
-      <span id="bannerText"></span>
-      <button type="button" class="ghost" id="cancelBanner" title="Bekor qilish">✕</button>
-    </div>
-    <div class="block-bar" id="blockBar" hidden>
-      <span id="blockBarText"></span>
-      <button type="button" class="ok sm" id="unblockBarBtn" hidden>✅ Blokdan chiqarish</button>
-    </div>
-    <div id="emojiPanel" hidden></div>
-    <form id="sendForm">
-      <button type="button" class="ghost icon" id="emojiBtn" title="Emoji">😊</button>
-      <button type="button" class="ghost icon" id="photoBtn" title="Rasm yuborish">📷</button>
-      <input type="file" id="photo" accept="image/*" hidden>
-      <button type="button" class="ghost icon" id="fileBtn" title="Fayl yuborish">📎</button>
-      <input type="file" id="fileInput" hidden>
-      <button type="button" class="ghost icon" id="voiceBtn" title="Ovozli xabar">🎙</button>
-      <textarea id="text" rows="1" placeholder="Xabar yozing..." maxlength="1000"></textarea>
-      <button id="sendBtn" title="Yuborish">➤</button>
-    </form>
-  </main>
-</div>
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="Odam qidirish..." />
+      </div>
+      <div id="chatList" class="chat-list"></div>
+    </aside>
 
-<dialog id="msgMenu">
-  <div class="row" id="emojiRow"></div>
-  <button type="button" class="ghost" data-act="reply">↩️ Javob berish</button>
-  <button type="button" class="ghost" data-act="forward">↗️ Uzatish</button>
-  <button type="button" class="ghost" data-act="copy">📋 Nusxa olish</button>
-  <button type="button" class="ghost" data-act="edit">✏️ Tahrirlash</button>
-  <button type="button" class="danger" data-act="delete">🗑 O'chirish</button>
-  <button type="button" class="ghost" data-act="close">Yopish</button>
-</dialog>
+    <main class="chat-area">
+      <div class="topbar">
+        <div>
+          <strong id="activeChatTitle">Umumiy chat</strong>
+          <div id="activeChatSub" style="font-size:12px; opacity:0.75;">umumiy</div>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+          <button id="blockBtn" type="button">Bloklash</button>
+          <button id="logoutBtn" type="button">Chiqish</button>
+        </div>
+      </div>
 
-<dialog id="confirmBox">
-  <p>Xabar hamma uchun o'chirilsinmi?</p>
-  <div class="row">
-    <button type="button" class="ghost" id="noBtn">Yo'q</button>
-    <button type="button" class="danger" id="yesBtn">Ha, o'chirilsin</button>
+      <div id="inspectBar" class="inspect-bar">
+        <span id="inspectText">Faqat ko‘rish rejimi.</span>
+        <button id="exitInspectBtn" type="button">Rejimdan chiqish</button>
+      </div>
+
+      <!-- Mafia paneli -->
+      <div id="mafiaPanel" class="mafia-panel">
+        <strong id="mafiaStatus">Mafia: raund 1 • lobby</strong>
+
+        <!-- O'yinchi amallari -->
+        <button id="voteYesBtn" type="button">Ovoz: Ha</button>
+        <button id="voteNoBtn" type="button">Ovoz: Yo‘q</button>
+
+        <select id="nightRoleSelect">
+          <option value="mafia">Tun: mafia</option>
+          <option value="doctor">Tun: doctor</option>
+        </select>
+        <select id="nightTargetSelect">
+          <option value="">Nishon...</option>
+        </select>
+        <button id="nightActionBtn" class="primary" type="button">Tun harakati</button>
+
+        <select id="dayTargetSelect">
+          <option value="">Kunduzgi ovoz...</option>
+        </select>
+        <button id="dayVoteBtn" type="button">Ovoz berish</button>
+
+        <!-- Faqat admin boshqaruvi -->
+        <span id="mafiaAdminControls" style="display:none; gap:6px; align-items:center;">
+          <select id="phaseSelect">
+            <option value="lobby">lobby</option>
+            <option value="night">night</option>
+            <option value="day">day</option>
+            <option value="voting">voting</option>
+            <option value="ended">ended</option>
+          </select>
+          <button id="setPhaseBtn" type="button">Faza</button>
+          <button id="nextRoundBtn" type="button">+ Raund</button>
+          <button id="botAnnounceBtn" class="primary" type="button">Bot e’lon</button>
+        </span>
+      </div>
+
+      <div id="messagesList" class="messages"></div>
+
+      <form id="composerForm" class="composer">
+        <input id="messageInput" type="text" placeholder="Xabar yozing..." autocomplete="off" />
+        <button id="sendBtn" type="submit">Yuborish</button>
+      </form>
+    </main>
   </div>
-</dialog>
 
-<dialog id="settings">
-  <h3>Sozlamalar</h3>
-  <div class="av big" id="myAv"></div>
-  <input type="file" id="avatarFile" accept="image/*" hidden>
-  <div class="row">
-    <button type="button" id="avatarBtn">📷 Rasm qo'yish</button>
-    <button type="button" class="ghost" id="avatarDel">Rasmni olib tashlash</button>
-  </div>
-  <label for="nick">Chatdagi ismingiz</label>
-  <input id="nick" maxlength="30">
-  <button type="button" id="saveNick">Ismni saqlash</button>
-  <div>
-    <label>Bloklangan foydalanuvchilar</label>
-    <div class="blocked-list" id="blockedUsersList"></div>
-  </div>
-  <button type="button" class="ghost" id="themeBtn">🌓 Yorug' / qorong'i</button>
-  <button type="button" class="ghost" id="notifyBtn">🔔 Bildirishnomani yoqish</button>
-  <label for="oldPass">Parolni o'zgartirish</label>
-  <input id="oldPass" type="password" placeholder="Eski parol" autocomplete="current-password">
-  <input id="newPass" type="password" placeholder="Yangi parol (kamida 8 belgi)" autocomplete="new-password">
-  <button type="button" class="ghost" id="savePass">Parolni saqlash</button>
-  <div class="row">
-    <button type="button" class="danger" id="logout">Chiqish</button>
-    <button type="button" class="ghost" data-close>Yopish</button>
-  </div>
-</dialog>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc,
+      addDoc, query, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-<dialog id="banModal">
-  <h3>🛡️ Foydalanuvchini ban qilish</h3>
-  <div id="activeBans"></div>
-  <label for="banTarget">Foydalanuvchi</label>
-  <select id="banTarget"></select>
-  <label for="banDuration">Muddat</label>
-  <select id="banDuration">
-    <option value="10">10 daqiqa</option>
-    <option value="60">1 soat</option>
-    <option value="1440">1 kun</option>
-    <option value="10080">1 hafta</option>
-    <option value="perm">Doimiy ban</option>
-    <option value="unban">Banni olib tashlash</option>
-  </select>
-  <label for="banReason">Sabab (foydalanuvchiga ko'rinadi)</label>
-  <input id="banReason" maxlength="160" placeholder="Masalan: chat qoidalarini buzish">
-  <button type="button" class="ghost" id="removeAvatar">🖼 Tanlangan odamning rasmini o'chirish</button>
-  <div class="row">
-    <button type="button" class="ghost" data-close>Yopish</button>
-    <button type="button" class="danger" id="saveBanBtn">Saqlash</button>
-  </div>
-</dialog>
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
 
-<dialog id="mafiaModal">
-  <h3>🕵️ Mafia o'yini</h3>
-  <div id="mafiaIdle">
-    <label for="mafiaCountInput">Mafiya soni</label>
-    <input id="mafiaCountInput" type="number" min="1" value="1">
-    <label for="doctorCountInput">Doktor soni</label>
-    <input id="doctorCountInput" type="number" min="0" value="1">
-    <button type="button" id="startVoteBtn">🎲 Ovoz yig'ishni boshlash</button>
-  </div>
-  <div id="mafiaVoting" hidden>
-    <p id="voteTally" class="status-pre"></p>
-    <div class="row">
-      <button type="button" class="ghost" id="endGameBtn">Bekor qilish</button>
-      <button type="button" id="assignBtn">🎭 Rollarni belgilash</button>
-    </div>
-  </div>
-  <div id="mafiaAssigned" hidden>
-    <p id="assignedSummary" class="status-pre"></p>
-    <div class="row">
-      <button type="button" class="ghost" id="endGameBtn2">Yakunlash</button>
-      <button type="button" id="startNightBtn">🌙 Tun bosqichini boshlash</button>
-    </div>
-  </div>
-  <div id="mafiaNight" hidden>
-    <p id="nightStatus" class="status-pre"></p>
-    <div class="row">
-      <button type="button" class="ghost" id="endGameBtn3">Yakunlash</button>
-      <button type="button" id="resolveNightBtn">☀️ Tongni ochish (Natija)</button>
-    </div>
-  </div>
-  <div id="mafiaDay" hidden>
-    <p id="dayStatus" class="status-pre"></p>
-    <div class="row">
-      <button type="button" class="ghost" id="nextNightBtn">🌙 Keyingi tun</button>
-      <button type="button" id="startDayVoteBtn">🗳️ Ovoz berishni boshlash</button>
-    </div>
-  </div>
-  <div id="mafiaDayVote" hidden>
-    <p id="dayVoteStatus" class="status-pre"></p>
-    <div class="row">
-      <button type="button" class="ghost" id="skipDayVoteBtn">O'tkazib yuborish</button>
-      <button type="button" class="danger" id="resolveDayVoteBtn">🏁 Ovozni yakunlash</button>
-    </div>
-  </div>
-  <div id="mafiaEnded" hidden>
-    <p id="endedSummary" class="status-pre"></p>
-    <button type="button" id="newRoundBtn">🔄 Yangi o'yin</button>
-  </div>
-  <div class="row"><button type="button" class="ghost" data-close>Yopish</button></div>
-</dialog>
+    const MEMBERS = [
+      "sh.abdulloh","a.inag'omjon","b.muhammad","b.mahmudjon","a.kozim","a.behzod",
+      "j.komron","k.jaloliddin","e.bobur","n.shehroz","m.xushnudbek","g'.farzona",
+      "n.kumush","o'.zavqiddin","p.farangiz","s.diyorbek","t.mirzohid","o'.arslon",
+      "x.umida","x.alisher","b.oybek","r.ilhom","q.aziza"
+    ];
+    const ADMINS = ["sh.abdulloh", "r.ilhom"];
 
-<dialog id="viewer"><img alt="Rasm"><button type="button" class="ghost" data-close>Yopish</button></dialog>
-<div id="toast" role="status" hidden></div>
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, orderBy, limitToLast, onSnapshot, serverTimestamp, doc, setDoc, updateDoc, deleteDoc, deleteField, FieldPath, Timestamp }
-  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    let currentUid = null;
+    let isAdmin = false;
+    let inspectUid = null;
+    let activeRoom = "umumiy";
+    let activePeer = null;
+    let profiles = {};
+    let unsubscribeMsgs = null;
+    let unsubscribeGame = null;
+    let gameState = { round: 1, phase: "lobby", night: 1, day: 1 };
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAASq75VT86siqtW3toFZkakGJpMihkf-I",
-  authDomain: "d-chat-b105d.firebaseapp.com",
-  projectId: "d-chat-b105d",
-  storageBucket: "d-chat-b105d.firebasestorage.app",
-  messagingSenderId: "1018820529542",
-  appId: "1:1018820529542:web:b357b9265eb452c0e1b007"
-};
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const loginInput = document.getElementById("loginInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginBtn = document.getElementById("loginBtn");
+    const authError = document.getElementById("authError");
 
-const NAMES = ["SH.Abdulloh","A.Inag'omjon","B.Muhammad","B.Mahmudjon","A.Kozim","A.Behzod","J.Komron","K.Jaloliddin","E.Bobur","N.SHehroz","M.Xushnudbek","G'.Farzona","N.Kumush","O'.Zavqiddin","P.Farangiz","S.Diyorbek","T.Mirzohid","O'.Arslon","X.Umida","X.Alisher","B.Oybek","R.Ilhom","Q.Aziza"];
-const USERS = NAMES.map(n => n.toLowerCase());
-const ADMINS = ["sh.abdulloh", "r.ilhom"];
-const DOMAIN = "@mychat.uz";
-const EMOJIS = ["👍","❤️","😂","😮","😢","🔥"];
-const PAGE = 60;
-const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+    const adminSelect = document.getElementById("adminAccountSelect");
+    const banBtn = document.getElementById("banBtn");
+    const blockBtn = document.getElementById("blockBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const searchInput = document.getElementById("searchInput");
+    const chatListEl = document.getElementById("chatList");
+    const activeChatTitle = document.getElementById("activeChatTitle");
+    const activeChatSub = document.getElementById("activeChatSub");
+    const inspectBar = document.getElementById("inspectBar");
+    const inspectText = document.getElementById("inspectText");
+    const exitInspectBtn = document.getElementById("exitInspectBtn");
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const $ = id => document.getElementById(id);
+    const mafiaPanel = document.getElementById("mafiaPanel");
+    const mafiaStatus = document.getElementById("mafiaStatus");
+    const mafiaAdminControls = document.getElementById("mafiaAdminControls");
+    const voteYesBtn = document.getElementById("voteYesBtn");
+    const voteNoBtn = document.getElementById("voteNoBtn");
+    const nightRoleSelect = document.getElementById("nightRoleSelect");
+    const nightTargetSelect = document.getElementById("nightTargetSelect");
+    const nightActionBtn = document.getElementById("nightActionBtn");
+    const dayTargetSelect = document.getElementById("dayTargetSelect");
+    const dayVoteBtn = document.getElementById("dayVoteBtn");
+    const phaseSelect = document.getElementById("phaseSelect");
+    const setPhaseBtn = document.getElementById("setPhaseBtn");
+    const nextRoundBtn = document.getElementById("nextRoundBtn");
+    const botAnnounceBtn = document.getElementById("botAnnounceBtn");
 
-let me = "", room = "umumiy", pageSize = PAGE;
-let stopRoom = null, previewStops = [], previewsOn = false;
-let docs = [], nicks = {}, previews = {}, read = {};
-let avatars = {}, presence = {}, beatTimer = null;
-let replyDraft = null, editing = null, selected = null;
-let activeBan = null, allBans = {}, banTimer = null;
-let myBlocked = {}, blockedBy = {}, blockStops = [];
-let currentGame = null, myVote = null, votesMap = {};
-let myAction = null, actionsMap = {};
-let myDayVote = null, dayVotesMap = {};
+    const messagesListEl = document.getElementById("messagesList");
+    const composerForm = document.getElementById("composerForm");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
 
-const nameOf = u => nicks[u] || NAMES[USERS.indexOf(u)] || u;
-const isAdmin = () => ADMINS.includes(me);
-const canDelete = m => m.from === me || isAdmin();
-const isGroup = id => id === "umumiy" || id === "mafia";
-const isBotRoom = id => id.startsWith("bot_");
-const isDirectRoom = id => !isGroup(id) && !isBotRoom(id) && id.includes("_");
-const roomIds = () => ["umumiy", "mafia", "bot_" + me, ...USERS.filter(u => u !== me).map(u => [me, u].sort().join("_"))];
-const peerOf = id => id.split("_").find(u => u !== me);
-const titleOf = id => id === "umumiy" ? "Umumiy chat" : id === "mafia" ? "🕵️ Mafia guruhi" : isBotRoom(id) ? "🎭 Mafia bot" : nameOf(peerOf(id));
-const msOf = t => t?.toMillis ? t.toMillis() : 0;
-const hhmm = d => d.toLocaleTimeString("uz", { hour: "2-digit", minute: "2-digit" });
-const msgRef = id => doc(db, "chats", room, "messages", id);
-const colorOf = s => `hsl(${[...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)} 55% 45%)`;
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
-};
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text != null) n.textContent = text;
-  return n;
-}
-let toastTimer;
-function toast(t) {
-  $("toast").textContent = t;
-  $("toast").hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("toast").hidden = true, 3500);
-}
-const shuffle = arr => {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
-
-/* ---------- bloklash ---------- */
-const iBlocked = u => Boolean(u && myBlocked[u]);
-const theyBlockedMe = u => Boolean(u && blockedBy[u]);
-
-function getDirectBlockState() {
-  if (!isDirectRoom(room)) return { direct: false, peer: null, iBlock: false, theyBlock: false, locked: false };
-  const peer = peerOf(room);
-  const iBlock = iBlocked(peer);
-  const theyBlock = theyBlockedMe(peer);
-  return { direct: true, peer, iBlock, theyBlock, locked: iBlock || theyBlock };
-}
-
-async function setBlockUser(target, blocked) {
-  if (!me || !target || target === me) return;
-  try {
-    await setDoc(doc(db, "blocks", me), {
-      users: blocked ? { [target]: true } : { [target]: deleteField() },
-      updatedAt: serverTimestamp()
-    }, { merge: true });
-    toast(blocked ? `${nameOf(target)} bloklandi` : `${nameOf(target)} blokdan chiqarildi`);
-  } catch (err) { toast("Amal bajarilmadi: " + (err.code || err.message)); }
-}
-
-function renderBlockControls() {
-  const st = getDirectBlockState();
-  const blockBtn = $("blockBtn"), blockBar = $("blockBar"), blockBarText = $("blockBarText"), unblockBarBtn = $("unblockBarBtn");
-  if (!st.direct || amBanned()) {
-    blockBtn.hidden = blockBar.hidden = unblockBarBtn.hidden = true;
-    $("sendForm").hidden = amBanned() || isBotRoom(room);
-    return;
-  }
-  blockBtn.hidden = false;
-  blockBtn.textContent = st.iBlock ? "✅ Blokdan chiqarish" : "⛔ Bloklash";
-  blockBtn.className = st.iBlock ? "ok sm" : "ghost sm";
-  if (st.locked) {
-    blockBar.hidden = false;
-    $("sendForm").hidden = true;
-    if (st.iBlock && st.theyBlock) {
-      blockBarText.textContent = `Siz ${nameOf(st.peer)}ni bloklagansiz va u ham sizni bloklagan.`;
-      unblockBarBtn.hidden = false;
-    } else if (st.iBlock) {
-      blockBarText.textContent = `Siz ${nameOf(st.peer)}ni bloklagansiz. Xabar yuborish uchun blokdan chiqaring.`;
-      unblockBarBtn.hidden = false;
-    } else {
-      blockBarText.textContent = `${nameOf(st.peer)} sizni bloklagan — siz unga xabar yoza olmaysiz.`;
-      unblockBarBtn.hidden = true;
+    function dmRoomName(a, b) {
+      return [a, b].sort().join("_");
     }
-  } else {
-    blockBar.hidden = unblockBarBtn.hidden = true;
-    $("sendForm").hidden = false;
-  }
-}
 
-function renderBlockedUsersList() {
-  const box = $("blockedUsersList");
-  if (!box) return;
-  const ids = Object.keys(myBlocked).filter(u => myBlocked[u]);
-  if (!ids.length) return box.replaceChildren(el("small", "room-text", "Bloklangan foydalanuvchilar yo'q"));
-  box.replaceChildren(...ids.map(u => {
-    const row = el("div", "ban-row");
-    const btn = el("button", "ok sm", "✅ Blokdan chiqarish");
-    btn.type = "button";
-    btn.onclick = () => setBlockUser(u, false);
-    row.append(el("span", "", nameOf(u)), btn);
-    return row;
-  }));
-}
+    function isInspectMode() {
+      return Boolean(isAdmin && inspectUid && inspectUid !== currentUid);
+    }
 
-$("blockBtn").onclick = () => { const st = getDirectBlockState(); if (st.direct) setBlockUser(st.peer, !st.iBlock); };
-$("unblockBarBtn").onclick = () => { const st = getDirectBlockState(); if (st.direct && st.iBlock) setBlockUser(st.peer, false); };
+    function applyPermissionsUI() {
+      const readOnly = isInspectMode();
 
-function startBlockListeners() {
-  if (!me) return;
-  blockStops.push(onSnapshot(doc(db, "blocks", me), snap => {
-    myBlocked = snap.exists() ? { ...(snap.data().users || {}) } : {};
-    renderBlockControls(); renderBlockedUsersList(); renderRooms();
-  }, () => {}));
-  USERS.filter(u => u !== me).forEach(u => {
-    blockStops.push(onSnapshot(doc(db, "blocks", u), snap => {
-      if (snap.exists() && snap.data().users?.[me]) blockedBy[u] = true;
-      else delete blockedBy[u];
-      renderBlockControls(); renderRooms();
-    }, () => {}));
-  });
-}
+      adminSelect.style.display = isAdmin ? "inline-block" : "none";
+      banBtn.style.display = isAdmin ? "inline-block" : "none";
 
-/* ---------- rasm va onlayn holati ---------- */
-const BEAT = 3 * 60000, STALE = 7 * 60000;
-const isOnline = u => presence[u]?.state === "online" && Date.now() - msOf(presence[u].at) < STALE;
-function paintAv(node, id) {
-  if (id === "umumiy") { node.style.cssText = `background-color:${colorOf("umumiy")}`; node.textContent = "👥"; node.classList.remove("on-line"); return; }
-  if (id === "mafia") { node.style.cssText = "background-color:#6b2433"; node.textContent = "🕵️"; node.classList.remove("on-line"); return; }
-  if (isBotRoom(id)) { node.style.cssText = "background-color:#2b3a4e"; node.textContent = "🎭"; node.classList.remove("on-line"); return; }
-  const uid = id.includes("_") ? peerOf(id) : id;
-  const pic = avatars[uid];
-  node.style.backgroundColor = colorOf(id.includes("_") ? id : [me, id].sort().join("_"));
-  const ok = typeof pic === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pic);
-  node.style.backgroundImage = ok ? `url("${pic}")` : "";
-  node.textContent = ok ? "" : nameOf(uid).replace(/^[^.]*\./, "").charAt(0).toUpperCase();
-  node.classList.toggle("on-line", isOnline(uid));
-}
-function seenText(u) {
-  if (isOnline(u)) return "onlayn";
-  const ms = msOf(presence[u]?.at);
-  if (!ms) return "oflayn";
-  const d = new Date(ms);
-  const day = d.toDateString() === new Date().toDateString() ? "bugun" : `${d.getDate()}-${MONTHS[d.getMonth()]}`;
-  return `oflayn · oxirgi marta ${day} ${hhmm(d)}`;
-}
-function renderHeader() {
-  if (!me) return;
-  $("roomTitle").textContent = titleOf(room);
-  paintAv($("roomAv"), room);
-  if (isDirectRoom(room)) {
-    const p = peerOf(room);
-    $("roomStatus").textContent = iBlocked(p) ? "⛔ bloklangan" : theyBlockedMe(p) ? "🔒 sizni bloklagan" : seenText(p);
-  } else {
-    $("roomStatus").textContent = room === "umumiy"
-      ? `${USERS.filter(u => u !== me && isOnline(u)).length + 1} kishi onlayn`
-      : room === "mafia" ? `${USERS.length} a'zo`
-      : isBotRoom(room) ? "faqat sizga ko'rinadi" : "";
-  }
-  paintAv($("myAv"), me);
-  renderBlockControls();
-}
-function beat(state) { return me ? setDoc(doc(db, "presence", me), { state, at: serverTimestamp() }).catch(() => {}) : Promise.resolve(); }
-function startBeat() {
-  clearInterval(beatTimer);
-  beat(document.hidden ? "offline" : "online");
-  let last = Date.now();
-  beatTimer = setInterval(() => {
-    if (!document.hidden && Date.now() - last >= BEAT) { last = Date.now(); beat("online"); }
-    renderRooms(); renderHeader();
-  }, 60000);
-}
-document.addEventListener("visibilitychange", () => beat(document.hidden ? "offline" : "online"));
-addEventListener("pagehide", () => beat("offline"));
-
-$("avatarBtn").onclick = () => $("avatarFile").click();
-$("avatarFile").onchange = async () => {
-  const file = $("avatarFile").files[0]; $("avatarFile").value = "";
-  if (!file) return;
-  try {
-    const bmp = await createImageBitmap(file), side = Math.min(bmp.width, bmp.height);
-    const c = el("canvas"); c.width = c.height = 160;
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 160, 160);
-    g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 160, 160);
-    await setDoc(doc(db, "avatars", me), { image: c.toDataURL("image/jpeg", .8) });
-    toast("Rasm qo'yildi");
-  } catch { toast("Rasm qo'yilmadi"); }
-};
-$("avatarDel").onclick = () => deleteDoc(doc(db, "avatars", me)).then(() => toast("Rasm olib tashlandi")).catch(() => toast("Xatolik"));
-$("removeAvatar").onclick = () => { if (isAdmin()) deleteDoc(doc(db, "avatars", $("banTarget").value)).then(() => toast("Rasm o'chirildi")).catch(() => toast("Xatolik")); };
-
-/* ---------- ban ---------- */
-const isBanActive = ban => !!ban && (!ban.until || msOf(ban.until) > Date.now());
-const amBanned = () => !isAdmin() && isBanActive(activeBan);
-function banLabel(ban) {
-  if (!ban.until) return "Doimiy";
-  const d = ban.until.toDate();
-  return `${d.getDate()}-${MONTHS[d.getMonth()]} ${hhmm(d)} gacha`;
-}
-function applyBanState() {
-  clearTimeout(banTimer);
-  const banned = amBanned();
-  $("banScreen").hidden = !banned; $("messages").hidden = banned; $("roomList").hidden = banned;
-  if (banned) {
-    $("sendForm").hidden = $("blockBtn").hidden = $("blockBar").hidden = true;
-    clearBanner(); stopListening(); $("chat").classList.add("in-room");
-    $("banReasonText").textContent = "Sabab: " + ((activeBan.reason || "").trim() || "chat qoidasi buzilgan");
-    $("banTimeText").textContent = banLabel(activeBan);
-    if (activeBan.until) banTimer = setTimeout(applyBanState, Math.min(msOf(activeBan.until) - Date.now() + 500, 2e9));
-  } else {
-    renderBlockControls(); startPreviews();
-    if (!stopRoom) openRoom(room);
-  }
-}
-function stopListening() {
-  stopRoom?.(); stopRoom = null;
-  previewStops.forEach(f => f()); previewStops = []; previewsOn = false; previews = {};
-  docs = []; $("messages").textContent = "";
-}
-
-/* ---------- xonalar ro'yxati ---------- */
-function previewLabel(id, last) {
-  if (isDirectRoom(id)) {
-    const p = peerOf(id);
-    if (iBlocked(p)) return "⛔ Bloklangan";
-    if (theyBlockedMe(p)) return "🔒 Sizni bloklagan";
-  }
-  if (!last) return "Xabar yo'q";
-  const prefix = last.from === me ? "Siz: " : last.from === "bot" ? "Bot: " : "";
-  if (last.text) return prefix + last.text;
-  if (last.image) return prefix + "📷 Rasm";
-  if (last.file) return prefix + "📄 Fayl";
-  if (last.voice) return prefix + "🎙 Ovozli xabar";
-  return prefix + "Xabar";
-}
-function startPreviews() {
-  if (previewsOn) return; previewsOn = true;
-  roomIds().forEach(id => {
-    let first = true;
-    previewStops.push(onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("time"), limitToLast(1)), snap => {
-      const last = snap.docs.at(-1)?.data({ serverTimestamps: "estimate" });
-      const prev = previews[id]; previews[id] = last;
-      if (last) {
-        if (read[id] === undefined && first) markRead(id);
-        if (id === room && isViewing()) markRead(id);
-        if (!first && last.from !== me && msOf(last.time) > msOf(prev?.time)) notify(id, last);
+      inspectBar.style.display = readOnly ? "flex" : "none";
+      if (readOnly) {
+        const label = profiles[inspectUid] || inspectUid;
+        inspectText.textContent = `Faqat ko‘rish rejimi: ${label} yozishmalarini ko‘ryapsiz (nomidan yozish/Mafia amallari taqiqlangan).`;
       }
-      first = false; renderRooms();
-    }, () => {}));
-  });
-}
-const isViewing = () => !document.hidden && (window.innerWidth > 720 || $("chat").classList.contains("in-room"));
-const isUnread = id => previews[id] && previews[id].from !== me && msOf(previews[id].time) > (read[id] || 0);
-function markRead(id) { read[id] = Math.max(read[id] || 0, msOf(previews[id]?.time)); store.set("read:" + me, JSON.stringify(read)); }
-function renderRooms() {
-  const q = $("roomSearch").value.trim().toLowerCase();
-  const ids = roomIds().filter(id => titleOf(id).toLowerCase().includes(q));
-  ids.sort((a, b) => (b === "umumiy") - (a === "umumiy") || msOf(previews[b]?.time) - msOf(previews[a]?.time));
-  $("roomList").replaceChildren(...ids.map(id => {
-    const unread = isUnread(id);
-    const b = el("button", "room" + (id === room ? " on" : "") + (unread ? " unread" : ""));
-    b.type = "button";
-    const av = el("div", "av"); paintAv(av, id);
-    const t = el("div", "room-text"); t.append(el("span", "", titleOf(id)), el("small", "", previewLabel(id, previews[id])));
-    b.append(av, t);
-    if (unread) b.append(el("i", "dot"));
-    b.onclick = () => { $("chat").classList.add("in-room"); openRoom(id); };
-    return b;
-  }));
-  const n = roomIds().filter(isUnread).length;
-  document.title = (n ? `(${n}) ` : "") + "6-d chat";
-}
-function notify(id, m) {
-  if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted") return;
-  try { new Notification(titleOf(id), { body: (m.from === "bot" ? "Bot" : nameOf(m.from)) + ": " + (m.text || "📷 Rasm"), tag: id }); } catch {}
-}
 
-/* ---------- xabarlar ---------- */
-function openRoom(id) {
-  if (amBanned()) return;
-  if (id !== room) { pageSize = PAGE; clearBanner(); $("text").value = ""; fit(); $("msgSearch").value = ""; }
-  room = id; stopRoom?.(); docs = []; $("messages").textContent = "";
-  renderHeader(); $("mafiaBtn").hidden = !(isAdmin() && id === "mafia"); renderBlockControls();
-  if (isViewing()) markRead(id); renderRooms(); listen(true);
-}
-function listen(jump) {
-  stopRoom = onSnapshot(query(collection(db, "chats", room, "messages"), orderBy("time"), limitToLast(pageSize)), snap => {
-    docs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
-    render(jump); jump = false;
-  }, err => { $("messages").textContent = "Xatolik: " + err.message; });
-}
-const nearBottom = () => { const m = $("messages"); return m.scrollHeight - m.scrollTop - m.clientHeight < 120; };
-const toBottom = () => $("messages").scrollTop = $("messages").scrollHeight;
-function linkify(parent, text) {
-  text.split(/(https?:\/\/[^\s<]+)/g).forEach((part, i) => {
-    if (i % 2) { const a = el("a", "", part); a.href = part; a.target = "_blank"; a.rel = "noopener noreferrer"; parent.append(a); }
-    else if (part) parent.append(part);
-  });
-}
-function render(jump) {
-  if (amBanned()) return;
-  const list = $("messages"), stick = jump || nearBottom(), top = list.scrollTop;
-  const q = $("msgSearch").value.trim().toLowerCase();
-  const shown = q ? docs.filter(m => (m.text || "").toLowerCase().includes(q)) : docs;
-  const out = [];
-  if (!q && docs.length >= pageSize) {
-    const more = el("button", "ghost", "⬆️ Oldingi xabarlar"); more.type = "button";
-    more.onclick = () => { pageSize += PAGE; stopRoom?.(); listen(false); }; out.push(more);
-  }
-  if (!shown.length) out.push(el("div", "empty", q ? "Hech narsa topilmadi." : "Hali xabar yo'q. Birinchi bo'lib yozing! 👋"));
-  let day = "";
-  shown.forEach(m => {
-    const date = m.time?.toDate ? m.time.toDate() : new Date();
-    const d = `${date.getDate()}-${MONTHS[date.getMonth()]}, ${date.getFullYear()}`;
-    if (d !== day) { day = d; out.push(el("div", "day", d)); }
-    const box = el("div", "msg" + (m.from === me ? " mine" : "")); box.dataset.id = m.id;
-    if (m.forwardedFrom) box.append(el("div", "fwd", "↗️ Uzatilgan: " + m.forwardedFrom));
-    if (m.from !== me && (isGroup(room) || isBotRoom(room))) {
-      const who = el("div", "who", m.from === "bot" ? "🎭 Mafia bot" : nameOf(m.from));
-      who.style.color = m.from === "bot" ? "#7cc0ff" : colorOf(m.from).replace("45%", "62%");
-      if (m.from !== "bot") { const mini = el("i", "av mini"); mini.style.fontStyle = "normal"; paintAv(mini, m.from); who.prepend(mini); }
-      box.append(who);
-    }
-    if (m.replyTo) {
-      const quote = el("div", "quote");
-      quote.append(el("strong", "", nameOf(m.replyTo.from || "")), el("span", "", m.replyTo.text || ""));
-      quote.onclick = e => {
-        e.stopPropagation();
-        const target = list.querySelector(`[data-id="${CSS.escape(String(m.replyTo.id))}"]`);
-        if (!target) return toast("Bu xabar ro'yxatda yo'q");
-        target.scrollIntoView({ block: "center" }); target.classList.add("flash");
-        setTimeout(() => target.classList.remove("flash"), 1500);
-      };
-      box.append(quote);
-    }
-    if (typeof m.image === "string" && m.image.startsWith("data:image/")) {
-      const img = el("img"); img.src = m.image; img.alt = "Rasm";
-      img.onload = () => { if (stick) toBottom(); };
-      img.onclick = e => { e.stopPropagation(); $("viewer").querySelector("img").src = m.image; $("viewer").showModal(); };
-      box.append(img);
-    }
-    if (m.text) { const body = el("div", "body"); linkify(body, m.text); box.append(body); }
+      const canWriteRoom = !readOnly && !activeRoom.startsWith("bot_");
+      messageInput.disabled = !canWriteRoom;
+      sendBtn.disabled = !canWriteRoom;
+      composerForm.classList.toggle("locked", !canWriteRoom);
+      blockBtn.disabled = readOnly || !activePeer;
 
-    if (typeof m.vote === "number") {
-      const voted = myVote && myVote.round === m.vote;
-      if (currentGame && currentGame.round === m.vote && currentGame.status === "voting" && !voted) {
-        const vrow = el("div", "vote-row");
-        const yes = el("button", "ok", "Ha"); yes.type = "button";
-        const no = el("button", "ghost", "Yo'q"); no.type = "button";
-        yes.onclick = e => { e.stopPropagation(); castVote(m.vote, true); };
-        no.onclick = e => { e.stopPropagation(); castVote(m.vote, false); };
-        vrow.append(yes, no); box.append(vrow);
-      } else if (voted) {
-        box.append(el("div", "vote-note", myVote.answer ? "Siz: Ha ✅" : "Siz: Yo'q ❌"));
-      }
+      const isMafiaRoom = activeRoom === "mafia";
+      mafiaPanel.classList.toggle("show", isMafiaRoom);
+      mafiaAdminControls.style.display = (isAdmin && !readOnly) ? "inline-flex" : "none";
+
+      const mafiaActionLocked = readOnly || !isMafiaRoom;
+      [voteYesBtn, voteNoBtn, nightRoleSelect, nightTargetSelect, nightActionBtn, dayTargetSelect, dayVoteBtn]
+        .forEach(el => { el.disabled = mafiaActionLocked; });
     }
 
-    if (m.action && currentGame && currentGame.status === "night"
-        && currentGame.round === m.action.round && currentGame.night === m.action.night) {
-      const done = myAction && myAction.round === m.action.round && myAction.night === m.action.night;
-      if (!done) {
-        const vrow = el("div", "vote-row");
-        (m.action.targets || []).forEach(targetUid => {
-          const btn = el("button", m.action.role === "mafia" ? "danger sm" : "ok sm", nameOf(targetUid));
-          btn.type = "button";
-          btn.onclick = e => { e.stopPropagation(); submitNightAction(m.action.round, m.action.night, m.action.role, targetUid); };
-          vrow.append(btn);
+    function populateTargetSelects() {
+      const options = MEMBERS.map(id => `<option value="${id}">${profiles[id] || id}</option>`).join("");
+      nightTargetSelect.innerHTML = `<option value="">Nishon...</option>` + options;
+      dayTargetSelect.innerHTML = `<option value="">Kunduzgi ovoz...</option>` + options;
+    }
+
+    function subscribeGameState() {
+      if (unsubscribeGame) unsubscribeGame();
+      unsubscribeGame = onSnapshot(doc(db, "games", "current"), snap => {
+        if (snap.exists()) {
+          gameState = {
+            round: snap.data().round ?? 1,
+            phase: snap.data().phase ?? "lobby",
+            night: snap.data().night ?? 1,
+            day: snap.data().day ?? 1
+          };
+          phaseSelect.value = gameState.phase;
+        }
+        mafiaStatus.textContent = `Mafia: raund ${gameState.round} • ${gameState.phase}`;
+      });
+    }
+
+    function renderSidebar() {
+      const q = searchInput.value.trim().toLowerCase();
+      chatListEl.innerHTML = "";
+
+      const rooms = [
+        { room: "umumiy", title: "Umumiy chat", peer: null },
+        { room: "mafia", title: "Mafia guruhi", peer: null },
+        { room: `bot_${inspectUid || currentUid}`, title: "Bot oqimi", peer: null }
+      ];
+
+      rooms.forEach(r => {
+        if (q && !r.title.toLowerCase().includes(q)) return;
+        const div = document.createElement("div");
+        div.className = "chat-item" + (activeRoom === r.room ? " active" : "");
+        div.textContent = r.title;
+        div.onclick = () => selectRoom(r.room, r.title, r.peer);
+        chatListEl.appendChild(div);
+      });
+
+      const baseUid = inspectUid || currentUid;
+      MEMBERS.forEach(memberId => {
+        if (memberId === baseUid) return;
+        const name = profiles[memberId] || memberId;
+        if (q && !name.toLowerCase().includes(q) && !memberId.toLowerCase().includes(q)) return;
+
+        const room = dmRoomName(baseUid, memberId);
+        const div = document.createElement("div");
+        div.className = "chat-item" + (activeRoom === room ? " active" : "");
+        div.textContent = name;
+        div.onclick = () => selectRoom(room, name, memberId);
+        chatListEl.appendChild(div);
+      });
+    }
+
+    function populateAdminSelect() {
+      if (!isAdmin) return;
+      adminSelect.innerHTML = `<option value="">Akkaunt ko‘rish...</option>`;
+      MEMBERS.forEach(memberId => {
+        if (memberId === currentUid) return;
+        const opt = document.createElement("option");
+        opt.value = memberId;
+        opt.textContent = profiles[memberId] || memberId;
+        if (memberId === inspectUid) opt.selected = true;
+        adminSelect.appendChild(opt);
+      });
+    }
+
+    function selectRoom(room, title, peer) {
+      activeRoom = room;
+      activePeer = peer;
+      activeChatTitle.textContent = title;
+      activeChatSub.textContent = room;
+      applyPermissionsUI();
+      renderSidebar();
+      subscribeRoom(room);
+    }
+
+    function subscribeRoom(room) {
+      if (unsubscribeMsgs) unsubscribeMsgs();
+      const q = query(collection(db, "chats", room, "messages"), orderBy("time", "asc"));
+      unsubscribeMsgs = onSnapshot(q, snap => {
+        messagesListEl.innerHTML = "";
+        const viewerUid = inspectUid || currentUid;
+
+        snap.forEach(d => {
+          const m = d.data();
+          const div = document.createElement("div");
+          const isBot = m.from === "bot";
+          const isMine = m.from === viewerUid;
+
+          div.className = "msg" + (isBot ? " bot" : isMine ? " mine" : "");
+
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+          meta.textContent = isBot ? "BOT" : (profiles[m.from] || m.from);
+
+          const body = document.createElement("div");
+          body.textContent = m.text || (m.image ? "[Rasm]" : m.file ? `[Fayl: ${m.file.name}]` : m.voice ? "[Ovozli xabar]" : "");
+
+          div.appendChild(meta);
+          div.appendChild(body);
+          messagesListEl.appendChild(div);
         });
-        box.append(vrow);
-      } else {
-        const label = myAction.role === "mafia" ? "O'ldirishga tanladingiz" : "Davolashga tanladingiz";
-        box.append(el("div", "vote-note", `✅ ${label}: ${nameOf(myAction.target)}`));
-      }
+        messagesListEl.scrollTop = messagesListEl.scrollHeight;
+      });
     }
 
-    if (m.dayVote && currentGame && currentGame.status === "day_vote"
-        && currentGame.round === m.dayVote.round && currentGame.day === m.dayVote.day) {
-      const alive = currentGame.alive || [];
-      const done = myDayVote && myDayVote.round === m.dayVote.round && myDayVote.day === m.dayVote.day;
-      if (!alive.includes(me)) {
-        box.append(el("div", "vote-note", "💀 Siz o'yindan chiqqansiz (ovoz bera olmaysiz)."));
-      } else if (!done) {
-        const vrow = el("div", "vote-row");
-        alive.filter(u => u !== me).forEach(targetUid => {
-          const btn = el("button", "ghost sm", nameOf(targetUid)); btn.type = "button";
-          btn.onclick = e => { e.stopPropagation(); submitDayVote(m.dayVote.round, m.dayVote.day, targetUid); };
-          vrow.append(btn);
-        });
-        const skip = el("button", "ghost sm", "⏭ O'tkazish"); skip.type = "button";
-        skip.onclick = e => { e.stopPropagation(); submitDayVote(m.dayVote.round, m.dayVote.day, "skip"); };
-        vrow.append(skip); box.append(vrow);
-      } else {
-        box.append(el("div", "vote-note", `🗳️ Sizning ovozingiz: ${myDayVote.target === "skip" ? "O'tkazib yuborish" : nameOf(myDayVote.target)}`));
-      }
+    // Mafia harakatlari (faqat haqiqiy currentUid nomidan)
+    async function sendVote(answer) {
+      if (isInspectMode() || activeRoom !== "mafia") return;
+      await setDoc(doc(db, "games", "current", "votes", currentUid), {
+        round: Number(gameState.round) || 1,
+        answer: Boolean(answer),
+        at: serverTimestamp()
+      });
+      alert(answer ? "Ovoz: Ha" : "Ovoz: Yo‘q");
     }
 
-    const counts = {};
-    Object.values(m.reactions || {}).forEach(e => { if (EMOJIS.includes(e)) counts[e] = (counts[e] || 0) + 1; });
-    if (Object.keys(counts).length) {
-      const row = el("div", "reacts");
-      for (const [emoji, n] of Object.entries(counts)) {
-        const b = el("button", m.reactions[me] === emoji ? "me" : "", `${emoji} ${n}`); b.type = "button";
-        b.onclick = e => { e.stopPropagation(); react(m, emoji); }; row.append(b);
-      }
-      box.append(row);
-    }
-    const meta = el("div", "meta", (m.edited ? "tahrirlangan · " : "") + hhmm(date));
-    if (canDelete(m)) {
-      const del = el("button", "del", "🗑"); del.type = "button";
-      del.onclick = e => { e.stopPropagation(); selected = m; $("confirmBox").showModal(); };
-      meta.append(del);
-    }
-    box.append(meta);
-    box.onclick = e => { if (e.target.closest("a") || String(getSelection())) return; openMenu(m); };
-    out.push(box);
-  });
-  list.replaceChildren(...out);
-  if (stick && !q) toBottom(); else list.scrollTop = top;
-}
+    voteYesBtn.addEventListener("click", () => sendVote(true));
+    voteNoBtn.addEventListener("click", () => sendVote(false));
 
-/* ---------- mafia o'yini ---------- */
-async function castVote(round, answer) {
-  if (!me || amBanned()) return;
-  try { await setDoc(doc(db, "games", "current", "votes", me), { round, answer: Boolean(answer), at: serverTimestamp() }); toast(answer ? "Ovozingiz: Ha" : "Ovozingiz: Yo'q"); }
-  catch (err) { toast("Ovoz yuborilmadi: " + (err.code || err.message)); }
-}
-async function submitNightAction(round, night, role, target) {
-  if (!me || amBanned()) return;
-  try { await setDoc(doc(db, "games", "current", "actions", me), { round, night, role, target, at: serverTimestamp() }); toast(role === "mafia" ? `🎯 Nishon: ${nameOf(target)}` : `🩺 Davolash: ${nameOf(target)}`); }
-  catch (err) { toast("Tanlov saqlanmadi: " + (err.code || err.message)); }
-}
-async function submitDayVote(round, day, target) {
-  if (!me || amBanned()) return;
-  try { await setDoc(doc(db, "games", "current", "dayVotes", me), { round, day, target, at: serverTimestamp() }); toast(target === "skip" ? "Ovoz o'tkazib yuborildi" : `🗳️ Ovoz: ${nameOf(target)}`); }
-  catch (err) { toast("Ovoz saqlanmadi: " + (err.code || err.message)); }
-}
-function checkWinner(alive, roles) {
-  const m = alive.filter(u => roles[u] === "mafia").length;
-  const t = alive.filter(u => roles[u] !== "mafia").length;
-  if (m === 0) return "🎉 Tinch aholi g'olib bo'ldi! Barcha mafiyalar topildi.";
-  if (m >= t) return "🕵️ Mafiya g'olib bo'ldi! Ular shaharni egalladi.";
-  return null;
-}
-function renderMafiaModal() {
-  if (!isAdmin()) return;
-  const st = currentGame?.status || "idle";
-  $("mafiaIdle").hidden = st !== "idle";
-  $("mafiaVoting").hidden = st !== "voting";
-  $("mafiaAssigned").hidden = st !== "assigned";
-  $("mafiaNight").hidden = st !== "night";
-  $("mafiaDay").hidden = st !== "day";
-  $("mafiaDayVote").hidden = st !== "day_vote";
-  $("mafiaEnded").hidden = st !== "ended";
-
-  if (st === "voting") {
-    const r = currentGame.round;
-    const yes = Object.entries(votesMap).filter(([, v]) => v && v.round === r && v.answer === true).map(([u]) => nameOf(u));
-    const total = Object.values(votesMap).filter(v => v && v.round === r).length;
-    $("voteTally").textContent = `#${r}-tur · Ovoz: ${total} · Ha: ${yes.length}` + (yes.length ? ` (${yes.join(", ")})` : "");
-  }
-  if (st === "assigned") $("assignedSummary").textContent = `#${currentGame.round}-tur rollari tarqatildi. Tiriklar: ${(currentGame.alive || []).length} ta.`;
-  if (st === "night") {
-    const r = currentGame.round, n = currentGame.night || 1, roles = currentGame.roles || {}, alive = currentGame.alive || [];
-    const lines = alive.filter(u => roles[u] === "mafia" || roles[u] === "doctor").map(u => {
-      const a = actionsMap[u], ok = a && a.round === r && a.night === n;
-      return `${roles[u] === "mafia" ? "🕵️" : "🩺"} ${nameOf(u)}: ${ok ? "✅ " + nameOf(a.target) : "⏳ kutilmoqda"}`;
+    nightActionBtn.addEventListener("click", async () => {
+      if (isInspectMode() || activeRoom !== "mafia") return;
+      const target = nightTargetSelect.value;
+      if (!target) return;
+      await setDoc(doc(db, "games", "current", "actions", currentUid), {
+        round: Number(gameState.round) || 1,
+        night: Number(gameState.night) || 1,
+        role: nightRoleSelect.value,
+        target,
+        at: serverTimestamp()
+      });
+      alert("Tungi harakat yuborildi.");
     });
-    $("nightStatus").textContent = `🌙 ${n}-tun:\n` + (lines.join("\n") || "Faol rol yo'q");
-  }
-  if (st === "day") $("dayStatus").textContent = `☀️ ${currentGame.day || 1}-kun muhokamasi · Tiriklar: ${(currentGame.alive || []).map(nameOf).join(", ")}`;
-  if (st === "day_vote") {
-    const r = currentGame.round, d = currentGame.day || 1;
-    const c = Object.values(dayVotesMap).filter(v => v && v.round === r && v.day === d).length;
-    $("dayVoteStatus").textContent = `🗳️ ${d}-kun ovoz berishi · Ovoz berganlar: ${c} / ${(currentGame.alive || []).length}`;
-  }
-  if (st === "ended") $("endedSummary").textContent = currentGame.resultText || "O'yin yakunlandi.";
-}
 
-$("mafiaBtn").onclick = () => { if (isAdmin()) { renderMafiaModal(); $("mafiaModal").showModal(); } };
-$("startVoteBtn").onclick = async () => {
-  if (!isAdmin()) return;
-  const mafiaCount = Math.max(1, parseInt($("mafiaCountInput").value, 10) || 1);
-  const doctorCount = Math.max(0, parseInt($("doctorCountInput").value, 10) || 0);
-  const nextRound = (currentGame?.round || 0) + 1;
-  $("startVoteBtn").disabled = true;
-  try {
-    await setDoc(doc(db, "games", "current"), { round: nextRound, night: 0, day: 0, status: "voting", mafiaCount, doctorCount, roles: {}, alive: [], resultText: "", updatedAt: serverTimestamp() });
-    await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: `🎲 Mafia o'yini (#${nextRound}-tur) boshlandi! Qatnashasizmi?`, time: serverTimestamp(), vote: nextRound });
-    toast("Ovoz yig'ish boshlandi");
-  } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
-  $("startVoteBtn").disabled = false;
-};
-const endGame = async () => {
-  if (!isAdmin() || !currentGame) return;
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: "ended", resultText: "O'yin admin tomonidan yakunlandi.", updatedAt: serverTimestamp() }, { merge: true });
-  toast("O'yin yakunlandi");
-};
-$("endGameBtn").onclick = $("endGameBtn2").onclick = $("endGameBtn3").onclick = endGame;
+    dayVoteBtn.addEventListener("click", async () => {
+      if (isInspectMode() || activeRoom !== "mafia") return;
+      const target = dayTargetSelect.value;
+      if (!target) return;
+      await setDoc(doc(db, "games", "current", "dayVotes", currentUid), {
+        round: Number(gameState.round) || 1,
+        day: Number(gameState.day) || 1,
+        target,
+        at: serverTimestamp()
+      });
+      alert("Kunduzgi ovoz berildi.");
+    });
 
-$("assignBtn").onclick = async () => {
-  if (!isAdmin() || !currentGame) return;
-  const r = currentGame.round;
-  const players = Object.entries(votesMap).filter(([u, v]) => v && v.round === r && v.answer === true && !isBanActive(allBans[u])).map(([u]) => u);
-  const mCnt = Math.max(1, Number(currentGame.mafiaCount) || 1), dCnt = Math.max(0, Number(currentGame.doctorCount) || 0);
-  if (players.length < mCnt + dCnt) return toast(`Qatnashchilar kam (${players.length} ta).`);
-  const pool = shuffle(players), mafias = new Set(pool.slice(0, mCnt)), doctors = new Set(pool.slice(mCnt, mCnt + dCnt)), roles = {};
-  players.forEach(u => { roles[u] = mafias.has(u) ? "mafia" : doctors.has(u) ? "doctor" : "town"; });
-  $("assignBtn").disabled = true;
-  try {
-    for (const u of players) {
-      const label = roles[u] === "mafia" ? "🕵️ Mafiya" : roles[u] === "doctor" ? "🩺 Doktor" : "🧑 Tinch aholi";
-      const partners = roles[u] === "mafia" && mafias.size > 1 ? `\nSherik mafiyalar: ${[...mafias].filter(x => x !== u).map(nameOf).join(", ")}` : "";
-      await addDoc(collection(db, "chats", "bot_" + u, "messages"), { from: "bot", text: `🎭 #${r}-tur rollari aniqlandi!\nSizning rolingiz: ${label}${partners}`, time: serverTimestamp() });
-    }
-    await setDoc(doc(db, "games", "current"), { ...currentGame, status: "assigned", roles, alive: players, night: 0, day: 0, assignedAt: serverTimestamp() }, { merge: true });
-    await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: `🎭 #${r}-tur rollari yuborildi (${players.length} o'yinchi).`, time: serverTimestamp() });
-    toast("Rollar yuborildi!");
-  } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
-  $("assignBtn").disabled = false;
-};
+    setPhaseBtn.addEventListener("click", async () => {
+      if (!isAdmin || isInspectMode()) return;
+      await setDoc(doc(db, "games", "current"), {
+        ...gameState,
+        phase: phaseSelect.value
+      }, { merge: true });
+    });
 
-async function startNight() {
-  if (!isAdmin() || !currentGame) return;
-  const r = currentGame.round, nextNight = (currentGame.night || 0) + 1, roles = currentGame.roles || {}, alive = currentGame.alive || [];
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: "night", night: nextNight, updatedAt: serverTimestamp() }, { merge: true });
-  await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: `🌙 ${nextNight}-tun boshlandi! Mafiya va doktor bot xonasida tanlov qilsin.`, time: serverTimestamp() });
-  for (const u of alive) {
-    if (roles[u] === "mafia") await addDoc(collection(db, "chats", "bot_" + u, "messages"), { from: "bot", text: `🌙 ${nextNight}-tun: Kimni o'ldirasiz?`, time: serverTimestamp(), action: { round: r, night: nextNight, role: "mafia", targets: alive.filter(x => roles[x] !== "mafia") } });
-    if (roles[u] === "doctor") await addDoc(collection(db, "chats", "bot_" + u, "messages"), { from: "bot", text: `🌙 ${nextNight}-tun: Kimni davolaysiz?`, time: serverTimestamp(), action: { round: r, night: nextNight, role: "doctor", targets: alive } });
-  }
-  toast(`${nextNight}-tun boshlandi`);
-}
-$("startNightBtn").onclick = $("nextNightBtn").onclick = startNight;
+    nextRoundBtn.addEventListener("click", async () => {
+      if (!isAdmin || isInspectMode()) return;
+      const nextRound = (Number(gameState.round) || 1) + 1;
+      await setDoc(doc(db, "games", "current"), {
+        ...gameState,
+        round: nextRound,
+        night: nextRound,
+        day: nextRound,
+        phase: "night"
+      }, { merge: true });
+    });
 
-$("resolveNightBtn").onclick = async () => {
-  if (!isAdmin() || !currentGame) return;
-  const r = currentGame.round, n = currentGame.night || 1, roles = currentGame.roles || {}, alive = [...(currentGame.alive || [])];
-  const picks = {}, healed = new Set();
-  Object.entries(actionsMap).forEach(([u, a]) => {
-    if (!a || a.round !== r || a.night !== n || !alive.includes(u)) return;
-    if (a.role === "mafia") picks[a.target] = (picks[a.target] || 0) + 1;
-    if (a.role === "doctor") healed.add(a.target);
-  });
-  let killTarget = null, maxM = 0;
-  Object.entries(picks).forEach(([t, c]) => { if (c > maxM) { maxM = c; killTarget = t; } });
-  let news = `☀️ ${n}-tong otdi!\n`, nextAlive = alive;
-  if (!killTarget) news += "Bu tunda hech kim hujumga uchramadi.";
-  else if (healed.has(killTarget)) news += `🩺 Doktor qurbonni qutqardi! ${nameOf(killTarget)} o'yinda qoldi.`;
-  else { nextAlive = alive.filter(u => u !== killTarget); news += `💀 Bu tunda ${nameOf(killTarget)} o'ldirildi!`; }
-  const win = checkWinner(nextAlive, roles);
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: win ? "ended" : "day", day: n, alive: nextAlive, resultText: win || "", updatedAt: serverTimestamp() }, { merge: true });
-  await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: win ? `${news}\n\n${win}` : `${news}\n\n💬 Muhokama vaqti. Tiriklar: ${nextAlive.map(nameOf).join(", ")}`, time: serverTimestamp() });
-  toast("Tong otdi!");
-};
+    botAnnounceBtn.addEventListener("click", async () => {
+      if (!isAdmin || isInspectMode()) return;
+      const text = prompt("Bot e'lon matni:");
+      if (!text || !text.trim()) return;
+      await addDoc(collection(db, "chats", "mafia", "messages"), {
+        from: "bot",
+        text: text.trim(),
+        time: serverTimestamp()
+      });
+    });
 
-$("startDayVoteBtn").onclick = async () => {
-  if (!isAdmin() || !currentGame) return;
-  const r = currentGame.round, d = currentGame.day || 1;
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: "day_vote", updatedAt: serverTimestamp() }, { merge: true });
-  await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: `🗳️ ${d}-kun ovoz berishi! Kimni chiqaramiz?`, time: serverTimestamp(), dayVote: { round: r, day: d } });
-  toast("Kunlik ovoz berish boshlandi");
-};
-$("skipDayVoteBtn").onclick = async () => {
-  if (!isAdmin() || !currentGame) return;
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: "day", updatedAt: serverTimestamp() }, { merge: true });
-  await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: "⏭ Ovoz berish o'tkazib yuborildi.", time: serverTimestamp() });
-};
-$("resolveDayVoteBtn").onclick = async () => {
-  if (!isAdmin() || !currentGame) return;
-  const r = currentGame.round, d = currentGame.day || 1, roles = currentGame.roles || {}, alive = [...(currentGame.alive || [])];
-  const tally = {};
-  Object.entries(dayVotesMap).forEach(([u, v]) => { if (v && v.round === r && v.day === d && alive.includes(u) && v.target !== "skip") tally[v.target] = (tally[v.target] || 0) + 1; });
-  let kicked = null, maxV = 0, tie = false;
-  Object.entries(tally).forEach(([t, c]) => { if (c > maxV) { maxV = c; kicked = t; tie = false; } else if (c === maxV) tie = true; });
-  let news = "", nextAlive = alive;
-  if (!kicked || tie) news = "⚖️ Ovozlar teng keldi — hech kim chiqmadi.";
-  else { nextAlive = alive.filter(u => u !== kicked); news = `🚪 ${nameOf(kicked)} chiqarildi (${roles[kicked] === "mafia" ? "Mafiya edi! 🕵️" : "Tinch aholi/Doktor edi"}).`; }
-  const win = checkWinner(nextAlive, roles);
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: win ? "ended" : "day", alive: nextAlive, resultText: win || "", updatedAt: serverTimestamp() }, { merge: true });
-  await addDoc(collection(db, "chats", "mafia", "messages"), { from: "bot", text: win ? `${news}\n\n${win}` : `${news}\n\nAdmin «🌙 Keyingi tun» tugmasini bosishini kuting.`, time: serverTimestamp() });
-  toast("Ovoz yakunlandi!");
-};
-$("newRoundBtn").onclick = async () => {
-  if (!isAdmin() || !currentGame) return;
-  await setDoc(doc(db, "games", "current"), { ...currentGame, status: "idle", updatedAt: serverTimestamp() }, { merge: true });
-  renderMafiaModal();
-};
+    adminSelect.addEventListener("change", () => {
+      inspectUid = adminSelect.value || null;
+      const baseUid = inspectUid || currentUid;
+      applyPermissionsUI();
+      renderSidebar();
+      selectRoom(`bot_${baseUid}`, inspectUid ? `Bot: ${profiles[inspectUid] || inspectUid}` : "Bot oqimi", null);
+    });
 
-/* ---------- reaksiya, menyu, yuborish ---------- */
-async function react(m, emoji) {
-  try { await updateDoc(msgRef(m.id), new FieldPath("reactions", me), m.reactions?.[me] === emoji ? deleteField() : emoji); }
-  catch { toast("Reaksiya qo'yilmadi"); }
-}
-function openMenu(m) {
-  selected = m; const own = m.from === me, q = a => $("msgMenu").querySelector(`[data-act="${a}"]`);
-  q("edit").hidden = !own || !m.text; q("delete").hidden = !canDelete(m); q("copy").hidden = !m.text;
-  $("msgMenu").showModal();
-}
-EMOJIS.forEach(e => { const b = el("button", "ghost", e); b.type = "button"; b.onclick = () => { $("msgMenu").close(); react(selected, e); }; $("emojiRow").append(b); });
-function showBanner(text) { $("bannerText").textContent = text; $("banner").hidden = false; }
-function clearBanner() { if (editing) { $("text").value = ""; fit(); } replyDraft = editing = null; $("banner").hidden = true; }
-$("cancelBanner").onclick = clearBanner;
-$("msgMenu").onclick = async e => {
-  const act = e.target.dataset.act; if (!act) return; $("msgMenu").close(); const m = selected;
-  if (act === "reply") { clearBanner(); replyDraft = { id: m.id, from: m.from, text: (m.text || "📷 Rasm").replace(/\s+/g, " ").trim().slice(0, 120) }; showBanner(`↪️ ${nameOf(m.from)}: ${replyDraft.text}`); $("text").focus(); }
-  if (act === "copy") { try { await navigator.clipboard.writeText(m.text); toast("Nusxalandi"); } catch { toast("Nusxa olib bo'lmadi"); } }
-  if (act === "edit") { clearBanner(); editing = m.id; $("text").value = m.text; fit(); showBanner("✏️ Xabar tahrirlanmoqda"); $("text").focus(); }
-  if (act === "delete") $("confirmBox").showModal();
-};
-$("noBtn").onclick = () => $("confirmBox").close();
-$("yesBtn").onclick = async () => { $("confirmBox").close(); try { await deleteDoc(msgRef(selected.id)); } catch { toast("O'chirib bo'lmadi"); } };
+    exitInspectBtn.addEventListener("click", () => {
+      inspectUid = null;
+      adminSelect.value = "";
+      applyPermissionsUI();
+      renderSidebar();
+      selectRoom("umumiy", "Umumiy chat", null);
+    });
 
-function canSendToCurrentRoom() {
-  if (amBanned()) { applyBanState(); return false; }
-  if (isBotRoom(room)) { toast("Bot xonasiga faqat bot yozadi"); return false; }
-  const st = getDirectBlockState();
-  if (st.direct && st.iBlock) { toast(`Siz ${nameOf(st.peer)}ni bloklagansiz.`); return false; }
-  if (st.direct && st.theyBlock) { toast(`${nameOf(st.peer)} sizni bloklagan.`); return false; }
-  return true;
-}
-function fit() { const t = $("text"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 130) + "px"; }
-async function post(extra) {
-  const payload = { from: me, text: "", time: serverTimestamp(), ...extra };
-  if (replyDraft) payload.replyTo = replyDraft;
-  const target = room; clearBanner();
-  const sent = addDoc(collection(db, "chats", target, "messages"), payload);
-  toBottom(); await sent;
-}
-$("sendForm").onsubmit = async e => {
-  e.preventDefault(); if (!canSendToCurrentRoom()) return;
-  const text = $("text").value.trim(); if (!text) return;
-  const editId = editing;
-  if (editId) clearBanner(); else { $("text").value = ""; fit(); }
-  try { if (editId) await updateDoc(msgRef(editId), { text, edited: true }); else await post({ text }); }
-  catch (err) { $("text").value = text; fit(); toast("Yuborilmadi: " + (err.code || err.message)); }
-};
-$("text").oninput = fit;
-$("text").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("sendForm").requestSubmit(); } };
-async function compress(file) {
-  const bmp = await createImageBitmap(file);
-  for (const [side, quality] of [[1000, .75], [800, .65], [600, .55], [420, .5]]) {
-    const k = Math.min(1, side / Math.max(bmp.width, bmp.height)), c = el("canvas");
-    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
-    const url = c.toDataURL("image/jpeg", quality);
-    if (url.length < 300000) return url;
-  }
-  throw new Error("Rasm juda katta");
-}
-$("photoBtn").onclick = () => $("photo").click();
-$("photo").onchange = async () => {
-  const file = $("photo").files[0]; $("photo").value = "";
-  if (!file || !canSendToCurrentRoom()) return;
-  $("photoBtn").disabled = true;
-  try { if (editing) clearBanner(); await post({ image: await compress(file) }); }
-  catch (err) { toast("Rasm yuborilmadi: " + (err.code || err.message)); }
-  $("photoBtn").disabled = false;
-};
+    banBtn.addEventListener("click", async () => {
+      if (!isAdmin) return;
+      const target = inspectUid || activePeer;
+      if (!target || ADMINS.includes(target)) return;
+      const ref = doc(db, "bans", target);
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        await deleteDoc(ref);
+        alert(`${target} ban'dan olindi.`);
+      } else {
+        await setDoc(ref, { until: null, by: currentUid });
+        alert(`${target} ban qilindi.`);
+      }
+    });
 
-/* ---------- navigatsiya va sozlamalar ---------- */
-$("messages").onscroll = () => $("down").hidden = nearBottom();
-$("down").onclick = toBottom;
-$("roomSearch").oninput = renderRooms;
-$("msgSearch").oninput = () => render(false);
-$("searchBtn").onclick = () => { $("msgSearch").hidden = !$("msgSearch").hidden; if ($("msgSearch").hidden) { $("msgSearch").value = ""; render(true); } else $("msgSearch").focus(); };
-$("back").onclick = () => $("chat").classList.remove("in-room");
-document.addEventListener("visibilitychange", () => { if (me && isViewing()) { markRead(room); renderRooms(); } });
-document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+    blockBtn.addEventListener("click", async () => {
+      if (isInspectMode() || !activePeer) return;
+      const ref = doc(db, "blocks", currentUid);
+      const snap = await getDoc(ref);
+      const currentMap = snap.exists() ? (snap.data().users || {}) : {};
+      currentMap[activePeer] = !currentMap[activePeer];
+      await setDoc(ref, { users: currentMap, updatedAt: serverTimestamp() });
+      alert(currentMap[activePeer] ? "Foydalanuvchi bloklandi." : "Blokdan chiqarildi.");
+    });
 
-function setTheme(t) { document.documentElement.dataset.theme = t; store.set("theme", t); }
-setTheme(store.get("theme") || "dark");
-$("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-$("settingsBtn").onclick = () => { $("nick").value = nameOf(me); renderBlockedUsersList(); $("settings").showModal(); };
-$("saveNick").onclick = async () => {
-  const name = $("nick").value.trim().slice(0, 30); if (!name) return toast("Ism bo'sh bo'lmasin");
-  try { await setDoc(doc(db, "profiles", me), { name }); $("settings").close(); toast("Ism saqlandi"); } catch { toast("Saqlanmadi"); }
-};
-$("notifyBtn").onclick = async () => {
-  if (!("Notification" in window)) return toast("Bildirishnoma qo'llab-quvvatlanmaydi");
-  toast(await Notification.requestPermission() === "granted" ? "Yoqildi" : "Ruxsat berilmadi");
-};
-$("savePass").onclick = async () => {
-  const oldP = $("oldPass").value, newP = $("newPass").value; if (newP.length < 8) return toast("Kamida 8 belgi");
-  try {
-    await reauthenticateWithCredential(auth.currentUser, EmailAuthProvider.credential(auth.currentUser.email, oldP));
-    await updatePassword(auth.currentUser, newP);
-    $("oldPass").value = $("newPass").value = ""; $("settings").close(); toast("Parol o'zgartirildi");
-  } catch { toast("Eski parol noto'g'ri"); }
-};
-$("logout").onclick = async () => { clearInterval(beatTimer); await beat("offline"); signOut(auth); };
+    composerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isInspectMode() || activeRoom.startsWith("bot_")) return;
+      const text = messageInput.value.trim();
+      if (!text) return;
 
-function renderBans() {
-  if (!isAdmin()) return;
-  const cur = $("banTarget").value;
-  $("banTarget").replaceChildren(...USERS.filter(u => !ADMINS.includes(u)).map(u => new Option(`${nameOf(u)} (${u})${isBanActive(allBans[u]) ? " [BANDA]" : ""}`, u)));
-  if (cur) $("banTarget").value = cur;
-  $("activeBans").replaceChildren(...Object.entries(allBans).filter(([, b]) => isBanActive(b)).map(([u, b]) => {
-    const row = el("div", "ban-row"), btn = el("button", "ok", "🔓 Chiqarish"); btn.type = "button";
-    btn.onclick = () => deleteDoc(doc(db, "bans", u)).catch(() => toast("Xatolik"));
-    row.append(el("span", "", `${nameOf(u)} · ${banLabel(b)}${b.reason ? " · " + b.reason : ""}`), btn); return row;
-  }));
-}
-$("banMenuBtn").onclick = () => { renderBans(); $("banReason").value = ""; $("banModal").showModal(); };
-$("saveBanBtn").onclick = async () => {
-  const target = $("banTarget").value, mode = $("banDuration").value;
-  if (!isAdmin() || !target || ADMINS.includes(target)) return;
-  try {
-    if (mode === "unban") await deleteDoc(doc(db, "bans", target));
-    else await setDoc(doc(db, "bans", target), { by: me, reason: $("banReason").value.trim().slice(0, 160), until: mode === "perm" ? null : Timestamp.fromMillis(Date.now() + Number(mode) * 60000), updatedAt: serverTimestamp() });
-    $("banModal").close(); toast("Saqlandi");
-  } catch (err) { toast("Xatolik: " + (err.code || err.message)); }
-};
+      await addDoc(collection(db, "chats", activeRoom, "messages"), {
+        from: currentUid,
+        text,
+        time: serverTimestamp()
+      });
+      messageInput.value = "";
+    });
 
-$("loginForm").onsubmit = async e => {
-  e.preventDefault(); $("error").textContent = ""; $("loginBtn").disabled = true;
-  try {
-    const login = $("login").value.replace(/\s/g, "").replace(/[‘’ʻʼ`´]/g, "'").toLowerCase();
-    await signInWithEmailAndPassword(auth, login + DOMAIN, $("password").value); $("password").value = "";
-  } catch (err) { $("error").textContent = "Kirib bo'lmadi. (" + err.code + ")"; }
-  $("loginBtn").disabled = false;
-};
+    searchInput.addEventListener("input", renderSidebar);
 
-onAuthStateChanged(auth, user => {
-  blockStops.forEach(f => f()); blockStops = [];
-  clearTimeout(banTimer); stopListening(); clearBanner();
-  document.querySelectorAll("dialog[open]").forEach(d => d.close()); clearInterval(beatTimer);
-  activeBan = null; allBans = {}; nicks = {}; avatars = {}; presence = {}; myBlocked = {}; blockedBy = {};
-  currentGame = null; myVote = null; votesMap = {}; myAction = null; actionsMap = {}; myDayVote = null; dayVotesMap = {};
-  room = "umumiy"; $("chat").classList.remove("in-room");
-  $("loginForm").hidden = !!user; $("chat").hidden = !user; document.title = "6-d chat";
-  if (!user) { me = ""; return; }
+    loginBtn.addEventListener("click", async () => {
+      authError.textContent = "";
+      const rawLogin = loginInput.value.trim().toLowerCase();
+      const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@mychat.uz`;
+      try {
+        await signInWithEmailAndPassword(auth, email, passwordInput.value);
+      } catch (err) {
+        authError.textContent = err.message;
+      }
+    });
 
-  me = user.email.split("@")[0];
-  try { read = JSON.parse(store.get("read:" + me)) || {}; } catch { read = {}; }
-  $("banMenuBtn").hidden = !isAdmin();
-  renderHeader(); renderRooms(); startBeat(); startBlockListeners();
+    logoutBtn.addEventListener("click", async () => {
+      if (unsubscribeMsgs) unsubscribeMsgs();
+      if (unsubscribeGame) unsubscribeGame();
+      await signOut(auth);
+    });
 
-  const refresh = () => { renderRooms(); renderHeader(); };
-  blockStops.push(onSnapshot(collection(db, "avatars"), snap => { avatars = {}; snap.forEach(d => avatars[d.id] = d.data().image); refresh(); if (stopRoom) render(false); }, () => {}));
-  blockStops.push(onSnapshot(collection(db, "presence"), snap => { presence = {}; snap.forEach(d => presence[d.id] = d.data({ serverTimestamps: "estimate" })); refresh(); }, () => {}));
-  blockStops.push(onSnapshot(collection(db, "profiles"), snap => { snap.forEach(d => nicks[d.id] = d.data().name); renderHeader(); renderRooms(); renderBans(); renderBlockedUsersList(); if (stopRoom) render(false); }, () => {}));
-  if (isAdmin()) blockStops.push(onSnapshot(collection(db, "bans"), snap => { allBans = {}; snap.forEach(d => allBans[d.id] = d.data()); renderBans(); }, () => {}));
-  blockStops.push(onSnapshot(doc(db, "bans", me), snap => { activeBan = snap.exists() ? snap.data() : null; applyBanState(); }, () => {}));
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || !user.email?.endsWith("@mychat.uz")) {
+        currentUid = null;
+        isAdmin = false;
+        inspectUid = null;
+        appScreen.style.display = "none";
+        authScreen.style.display = "flex";
+        return;
+      }
 
-  blockStops.push(onSnapshot(doc(db, "games", "current"), snap => { currentGame = snap.exists() ? snap.data() : null; renderMafiaModal(); if (stopRoom) render(false); }, () => {}));
-  blockStops.push(onSnapshot(doc(db, "games", "current", "votes", me), snap => { myVote = snap.exists() ? snap.data() : null; if (stopRoom) render(false); }, () => {}));
-  blockStops.push(onSnapshot(doc(db, "games", "current", "actions", me), snap => { myAction = snap.exists() ? snap.data() : null; if (stopRoom) render(false); }, () => {}));
-  blockStops.push(onSnapshot(doc(db, "games", "current", "dayVotes", me), snap => { myDayVote = snap.exists() ? snap.data() : null; if (stopRoom) render(false); }, () => {}));
-  if (isAdmin()) {
-    blockStops.push(onSnapshot(collection(db, "games", "current", "votes"), snap => { votesMap = {}; snap.forEach(d => votesMap[d.id] = d.data()); renderMafiaModal(); }, () => {}));
-    blockStops.push(onSnapshot(collection(db, "games", "current", "actions"), snap => { actionsMap = {}; snap.forEach(d => actionsMap[d.id] = d.data()); renderMafiaModal(); }, () => {}));
-    blockStops.push(onSnapshot(collection(db, "games", "current", "dayVotes"), snap => { dayVotesMap = {}; snap.forEach(d => dayVotesMap[d.id] = d.data()); renderMafiaModal(); }, () => {}));
-  }
-});
-</script>
+      currentUid = user.email.split("@")[0];
+      isAdmin = ADMINS.includes(currentUid);
+      inspectUid = null;
+
+      authScreen.style.display = "none";
+      appScreen.style.display = "grid";
+
+      const profSnap = await getDocs(collection(db, "profiles"));
+      profiles = {};
+      profSnap.forEach(d => { profiles[d.id] = d.data().name || d.id; });
+
+      populateAdminSelect();
+      populateTargetSelects();
+      subscribeGameState();
+      applyPermissionsUI();
+      renderSidebar();
+      selectRoom("umumiy", "Umumiy chat", null);
+    });
+  </script>
 </body>
 </html>
