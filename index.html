@@ -6,27 +6,23 @@
   <title>6-d chat</title>
   <style>
     :root {
-      --bg-0: #070d1b;
-      --bg-1: #0f172a;
-      --bg-2: #111c33;
-      --card: rgba(17, 28, 51, 0.85);
-      --border: rgba(148, 163, 184, 0.18);
-      --text: #f1f5f9;
+      --bg: #0f172a;
+      --sidebar: #111827;
+      --topbar: #172033;
+      --msg: #1e293b;
+      --msg-mine: #243b6b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #e2e8f0;
       --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #6366f1;
-      --danger: #991b1b;
-      --bot: #312e81;
+      --accent: #2563eb;
+      --danger: #e11d48;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background:
-        radial-gradient(circle at 12% 15%, rgba(59, 130, 246, 0.22), transparent 36%),
-        radial-gradient(circle at 88% 80%, rgba(99, 102, 241, 0.22), transparent 40%),
-        linear-gradient(160deg, var(--bg-0), var(--bg-1));
     }
     .app {
       display: grid;
@@ -34,50 +30,49 @@
       height: 100vh;
     }
     .sidebar {
+      background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       min-height: 0;
-      background: rgba(11, 19, 36, 0.9);
-      backdrop-filter: blur(12px);
     }
     .topbar {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 11px 14px;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--topbar);
       border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-      background: rgba(15, 23, 42, 0.72);
+      min-height: 58px;
     }
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0;
     }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
-    }
-    .search-box {
-      padding: 9px 12px;
+    .icon-btn:hover { background: #293548; }
+    .icon-btn.danger { background: rgba(153, 27, 27, 0.55); border-color: rgba(248, 113, 113, 0.4); }
+    .search-wrap {
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
     }
-    .search-box input {
+    .search-wrap input, .msg-search-input {
       width: 100%;
       padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(7, 13, 27, 0.85);
+      background: #0b1220;
       color: #fff;
       outline: none;
     }
-    .search-box input:focus { border-color: var(--accent); }
     .chat-list {
       flex: 1;
       overflow-y: auto;
@@ -86,247 +81,326 @@
     .chat-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       padding: 9px 10px;
       border-radius: 12px;
       cursor: pointer;
-      margin-bottom: 4px;
-      transition: background 0.15s ease, transform 0.15s ease;
+      margin-bottom: 2px;
     }
-    .chat-item:hover {
-      background: rgba(51, 65, 85, 0.45);
-      transform: translateX(2px);
-    }
-    .chat-item.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(99, 102, 241, 0.28));
-      border: 1px solid rgba(96, 165, 250, 0.35);
-    }
+    .chat-item:hover { background: rgba(30, 41, 59, 0.7); }
+    .chat-item.active { background: #25334d; }
     .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       color: #fff;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       flex-shrink: 0;
     }
-    .avatar.room { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
-    .avatar.mafia { background: linear-gradient(135deg, #be123c, #4c1d95); }
-    .avatar.bot { background: linear-gradient(135deg, #4338ca, #06b6d4); }
-    .chat-item-meta { min-width: 0; flex: 1; }
-    .chat-item-title {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .chat-item-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .pill {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.16);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.3);
-    }
+    .avatar.group { background: linear-gradient(135deg, #ca8a04, #854d0e); }
+    .chat-meta { min-width: 0; flex: 1; }
+    .chat-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
     .chat-area {
       display: flex;
       flex-direction: column;
       min-height: 0;
+      background: #0e1626;
     }
+    .msg-search-bar {
+      display: none;
+      padding: 8px 14px;
+      background: #131c2e;
+      border-bottom: 1px solid var(--border);
+    }
+    .msg-search-bar.show { display: block; }
     .inspect-bar {
       display: none;
       padding: 8px 14px;
-      background: rgba(127, 29, 29, 0.55);
+      background: #3b1d24;
       color: #fecdd3;
       font-size: 13px;
-      border-bottom: 1px solid rgba(248, 113, 113, 0.45);
+      border-bottom: 1px solid #7f1d1d;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .mafia-panel {
-      display: none;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, rgba(49, 46, 129, 0.45), rgba(136, 19, 55, 0.32));
-      border-bottom: 1px solid rgba(129, 140, 248, 0.35);
-      font-size: 13px;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .mafia-panel.show { display: flex; }
     .messages {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 16px 22px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+    }
+    .date-divider {
+      align-self: center;
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin: 6px 0;
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 74%;
+    }
+    .msg-row.mine { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      background: #334155;
+      color: #fff;
+      flex-shrink: 0;
     }
     .msg {
-      max-width: 72%;
-      padding: 10px 13px;
-      border-radius: 14px;
-      background: var(--card);
+      background: var(--msg);
       border: 1px solid var(--border);
-      word-break: break-word;
-      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.25);
+      border-radius: 14px;
+      padding: 9px 12px;
+      cursor: pointer;
+      min-width: 140px;
+      position: relative;
     }
-    .msg.mine {
-      align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      border-color: rgba(147, 197, 253, 0.35);
+    .msg-row.mine .msg { background: var(--msg-mine); }
+    .msg-sender { font-size: 12px; font-weight: 700; color: #93c5fd; margin-bottom: 3px; }
+    .reply-quote {
+      border-left: 3px solid #60a5fa;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
     }
-    .msg.bot {
-      align-self: center;
-      background: linear-gradient(135deg, #312e81, #1e1b4b);
-      border-color: rgba(165, 180, 252, 0.35);
-      font-size: 13px;
+    .forward-tag { font-size: 11px; color: #a5b4fc; margin-bottom: 3px; }
+    .msg-text { font-size: 14px; line-height: 1.42; white-space: pre-wrap; word-break: break-word; }
+    .msg img { display: block; max-width: 300px; max-height: 280px; border-radius: 10px; margin-top: 6px; }
+    .msg audio { display: block; max-width: 260px; height: 36px; margin-top: 6px; }
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+    .msg-reactions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .react-pill {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
     .msg-meta {
-      font-size: 11px;
-      opacity: 0.78;
-      margin-bottom: 4px;
-    }
-    .msg img {
-      display: block;
-      max-width: 280px;
-      max-height: 260px;
-      border-radius: 10px;
-      margin-top: 4px;
-      object-fit: cover;
-    }
-    .msg audio {
-      display: block;
-      max-width: 260px;
-      height: 36px;
-      margin-top: 4px;
-    }
-    .file-chip {
+      margin-left: auto;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      color: #93c5fd;
-      text-decoration: none;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .msg-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 12px;
+    }
+    .msg-del:hover { color: #fda4af; }
+    .reply-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #172238;
+      border-top: 1px solid var(--border);
       font-size: 13px;
     }
+    .reply-banner.show { display: flex; }
     .emoji-bar {
       display: none;
       flex-wrap: wrap;
       gap: 6px;
       padding: 8px 14px;
+      background: #131c2e;
       border-top: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.94);
     }
     .emoji-bar.show { display: flex; }
     .emoji-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       padding: 5px 8px;
       font-size: 18px;
-      line-height: 1;
-      border-radius: 8px;
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid transparent;
-    }
-    .emoji-btn:hover {
-      border-color: rgba(148, 163, 184, 0.4);
-      transform: scale(1.08);
+      cursor: pointer;
     }
     .composer {
       display: flex;
+      align-items: center;
       gap: 8px;
       padding: 10px 14px;
+      background: var(--sidebar);
       border-top: 1px solid var(--border);
-      background: rgba(11, 19, 36, 0.95);
-      align-items: center;
     }
     .composer input[type="text"] {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(7, 13, 27, 0.9);
+      background: #0b1220;
       color: #fff;
       outline: none;
     }
-    .composer input[type="text"]:focus { border-color: var(--accent); }
-    select, button {
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.9);
+    .send-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
       color: #fff;
+      font-size: 17px;
       cursor: pointer;
-      font-size: 13px;
     }
-    button:hover:not(:disabled) { filter: brightness(1.12); }
-    button.danger {
-      background: linear-gradient(135deg, #991b1b, #7f1d1d);
-      border-color: rgba(248, 113, 113, 0.4);
+    .send-btn:disabled, .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .recording { background: var(--danger) !important; }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
     }
-    button.primary {
-      background: linear-gradient(135deg, #4f46e5, #2563eb);
-      border-color: rgba(129, 140, 248, 0.45);
+    .modal-backdrop.show { display: flex; }
+    .context-menu {
+      width: 340px;
+      max-width: 100%;
+      background: #1b2436;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
-    button.recording {
-      background: #dc2626;
-      border-color: #fca5a5;
+    .quick-reactions {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 4px;
     }
-    .locked {
-      opacity: 0.45;
-      pointer-events: none;
+    .quick-reactions button {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #263248;
+      font-size: 19px;
+      cursor: pointer;
+    }
+    .menu-action {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #263248;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .menu-action:hover { background: #31415d; }
+    .menu-action.delete { background: #e11d48; border-color: #fb7185; }
+    .menu-action.delete:hover { background: #be123c; }
+    .forward-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .auth-box {
-      max-width: 380px;
-      margin: 84px auto;
+      max-width: 370px;
+      margin: 90px auto;
       padding: 24px;
-      border: 1px solid var(--border);
       border-radius: 16px;
-      background: rgba(17, 28, 51, 0.92);
-      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.6);
+      background: var(--sidebar);
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
     .auth-box input {
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #070d1b;
+      background: #0b1220;
       color: #fff;
+    }
+    .auth-box button {
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select.admin-select {
+      max-width: 145px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: #fff;
+      font-size: 12px;
+    }
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .sidebar.mobile-open { display: flex; position: fixed; inset: 0; z-index: 30; }
     }
   </style>
 </head>
 <body>
   <div id="authScreen" class="auth-box">
-    <div class="brand-badge"><span class="brand-dot"></span><span>6-d chat kirish</span></div>
+    <h3 style="margin:0;">6-d chat kirish</h3>
     <input id="loginInput" type="text" placeholder="login (masalan: sh.abdulloh)" />
     <input id="passwordInput" type="password" placeholder="Parol" />
-    <button id="loginBtn" class="primary" type="button">Kirish</button>
-    <div id="authError" style="color:#fca5a5; font-size:13px;"></div>
+    <button id="loginBtn" type="button">Kirish</button>
+    <div id="authError" style="color:#fda4af; font-size:13px;"></div>
   </div>
 
   <div id="appScreen" class="app" style="display:none;">
-    <aside class="sidebar">
+    <aside id="sidebar" class="sidebar">
       <div class="topbar">
-        <div class="brand-badge"><span class="brand-dot"></span><span>6-d chat</span></div>
-        <select id="adminAccountSelect" style="display:none; max-width:155px;" title="Akkaunt ko'rish (read-only)">
+        <strong style="margin-right:auto;">6-d chat</strong>
+        <select id="adminAccountSelect" class="admin-select" style="display:none;" title="Akkaunt ko'rish">
           <option value="">Akkaunt ko‘rish...</option>
         </select>
-        <button id="banBtn" class="danger" type="button" style="display:none;">Ban</button>
+        <button id="banBtn" class="icon-btn danger" type="button" style="display:none; width:auto; padding:0 10px;" title="Ban">Ban</button>
+        <button id="closeSidebarBtn" class="icon-btn" type="button" style="display:none;" title="Yopish">✕</button>
       </div>
-      <div class="search-box">
+      <div class="search-wrap">
         <input id="searchInput" type="text" placeholder="Odam qidirish..." />
       </div>
       <div id="chatList" class="chat-list"></div>
@@ -334,81 +408,72 @@
 
     <main class="chat-area">
       <div class="topbar">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div id="activeAvatar" class="avatar room">6D</div>
-          <div>
-            <strong id="activeChatTitle">Umumiy chat</strong>
-            <div id="activeChatSub" style="font-size:12px; color:var(--muted);">umumiy</div>
-          </div>
+        <button id="menuBtn" class="icon-btn" type="button" style="display:none;" title="Menyu">☰</button>
+        <div id="activeAvatar" class="avatar group">👥</div>
+        <div style="min-width:0;">
+          <div id="activeChatTitle" style="font-weight:700; font-size:15px;">Umumiy chat</div>
+          <div id="activeChatSub" style="font-size:12px; color:var(--muted);">1 kishi onlayn</div>
         </div>
-        <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
-          <span id="roleBadge" class="pill" style="display:none;">ADMIN</span>
-          <button id="blockBtn" type="button">Bloklash</button>
-          <button id="logoutBtn" type="button">Chiqish</button>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+          <button id="msgSearchToggle" class="icon-btn" type="button" title="Xabar qidirish">🔍</button>
+          <button id="blockBtn" class="icon-btn" type="button" title="Bloklash">🚫</button>
+          <button id="logoutBtn" class="icon-btn" type="button" title="Chiqish">↪</button>
         </div>
+      </div>
+
+      <div id="msgSearchBar" class="msg-search-bar">
+        <input id="msgSearchInput" class="msg-search-input" type="text" placeholder="Xabarlardan qidirish..." />
       </div>
 
       <div id="inspectBar" class="inspect-bar">
         <span id="inspectText">Faqat ko‘rish rejimi.</span>
-        <button id="exitInspectBtn" type="button">Rejimdan chiqish</button>
-      </div>
-
-      <div id="mafiaPanel" class="mafia-panel">
-        <strong id="mafiaStatus">🎭 Mafia: raund 1 • lobby</strong>
-
-        <button id="voteYesBtn" type="button">👍 Ovoz: Ha</button>
-        <button id="voteNoBtn" type="button">👎 Ovoz: Yo‘q</button>
-
-        <select id="nightRoleSelect">
-          <option value="mafia">🌙 Tun: mafia</option>
-          <option value="doctor">💉 Tun: doctor</option>
-        </select>
-        <select id="nightTargetSelect">
-          <option value="">Nishon...</option>
-        </select>
-        <button id="nightActionBtn" class="primary" type="button">Tun harakati</button>
-
-        <select id="dayTargetSelect">
-          <option value="">☀️ Kunduzgi ovoz...</option>
-        </select>
-        <button id="dayVoteBtn" type="button">Ovoz berish</button>
-
-        <span id="mafiaAdminControls" style="display:none; gap:6px; align-items:center;">
-          <select id="phaseSelect">
-            <option value="lobby">lobby</option>
-            <option value="night">night</option>
-            <option value="day">day</option>
-            <option value="voting">voting</option>
-            <option value="ended">ended</option>
-          </select>
-          <button id="setPhaseBtn" type="button">Faza</button>
-          <button id="nextRoundBtn" type="button">+ Raund</button>
-          <button id="botAnnounceBtn" class="primary" type="button">🤖 Bot e’lon</button>
-        </span>
+        <button id="exitInspectBtn" class="icon-btn" style="width:auto; padding:0 10px;" type="button">Rejimdan chiqish</button>
       </div>
 
       <div id="messagesList" class="messages"></div>
 
+      <div id="replyBanner" class="reply-banner">
+        <span id="replyBannerText">Javob berish...</span>
+        <button id="cancelReplyBtn" class="msg-del" type="button">✕</button>
+      </div>
+
       <div id="emojiBar" class="emoji-bar"></div>
 
       <form id="composerForm" class="composer">
-        <button id="emojiToggleBtn" type="button" title="Emoji">😀</button>
-        <button id="imageBtn" type="button" title="Rasm yuborish">🖼️</button>
-        <button id="fileBtn" type="button" title="Fayl yuborish">📎</button>
-        <button id="voiceBtn" type="button" title="Ovozli xabar">🎙️</button>
+        <button id="emojiBtn" class="icon-btn" type="button" title="Emoji">😀</button>
+        <button id="imageBtn" class="icon-btn" type="button" title="Rasm">📷</button>
+        <button id="fileBtn" class="icon-btn" type="button" title="Fayl">📎</button>
+        <button id="voiceBtn" class="icon-btn" type="button" title="Ovozli xabar">🎙️</button>
         <input id="imageInput" type="file" accept="image/*" style="display:none;" />
         <input id="fileInput" type="file" style="display:none;" />
         <input id="messageInput" type="text" placeholder="Xabar yozing..." autocomplete="off" />
-        <button id="sendBtn" class="primary" type="submit">Yuborish</button>
+        <button id="sendBtn" class="send-btn" type="submit" title="Yuborish">➤</button>
       </form>
     </main>
   </div>
 
+  <div id="contextBackdrop" class="modal-backdrop">
+    <div class="context-menu" onclick="event.stopPropagation()">
+      <div id="quickReactions" class="quick-reactions"></div>
+      <button id="ctxReplyBtn" class="menu-action" type="button">↩ Javob berish</button>
+      <button id="ctxForwardBtn" class="menu-action" type="button">↗ Uzatish</button>
+      <button id="ctxCopyBtn" class="menu-action" type="button">📋 Nusxa olish</button>
+      <button id="ctxDeleteBtn" class="menu-action delete" type="button">🗑 O‘chirish</button>
+      <button id="ctxCloseBtn" class="menu-action" type="button">Yopish</button>
+    </div>
+  </div>
+
+  <div id="forwardBackdrop" class="modal-backdrop">
+    <div class="context-menu" onclick="event.stopPropagation()">
+      <strong style="text-align:center;">Qayerga uzatilsin?</strong>
+      <div id="forwardList" class="forward-list"></div>
+      <button id="forwardCloseBtn" class="menu-action" type="button">Bekor qilish</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc,
       addDoc, query, orderBy, onSnapshot, serverTimestamp
@@ -430,38 +495,29 @@
       "x.umida","x.alisher","b.oybek","r.ilhom","q.aziza"
     ];
     const ADMINS = ["sh.abdulloh", "r.ilhom"];
-    const EMOJIS = [
-      "😀","😂","🤣","😍","😎","🔥","💯","👍","👎","👏","🙏","🎉",
-      "🎭","🌙","☀️","🔪","💉","🤖","❤️","💔","🤔","😮","😡","🫡"
-    ];
+    const QUICK_EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
+    const EMOJIS = ["😀","😂","🤣","😍","😎","🔥","💯","👍","❤️","👏","🙏","🎉","😮","😢","🫡"];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUid = null;
-    let isAdmin = false;
-    let inspectUid = null;
-    let activeRoom = "umumiy";
-    let activePeer = null;
-    let profiles = {};
-    let unsubscribeMsgs = null;
-    let unsubscribeGame = null;
-    let gameState = { round: 1, phase: "lobby", night: 1, day: 1 };
-
-    let mediaRecorder = null;
-    let audioChunks = [];
+    let currentUid = null, isAdmin = false, inspectUid = null;
+    let activeRoom = "umumiy", activePeer = null;
+    let profiles = {}, latestMessages = [], replyTarget = null, contextMsg = null;
+    let unsubscribeMsgs = null, mediaRecorder = null, audioChunks = [];
 
     const authScreen = document.getElementById("authScreen");
     const appScreen = document.getElementById("appScreen");
+    const sidebar = document.getElementById("sidebar");
+    const menuBtn = document.getElementById("menuBtn");
+    const closeSidebarBtn = document.getElementById("closeSidebarBtn");
     const loginInput = document.getElementById("loginInput");
     const passwordInput = document.getElementById("passwordInput");
     const loginBtn = document.getElementById("loginBtn");
     const authError = document.getElementById("authError");
-
     const adminSelect = document.getElementById("adminAccountSelect");
     const banBtn = document.getElementById("banBtn");
-    const roleBadge = document.getElementById("roleBadge");
     const blockBtn = document.getElementById("blockBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const searchInput = document.getElementById("searchInput");
@@ -469,28 +525,18 @@
     const activeAvatar = document.getElementById("activeAvatar");
     const activeChatTitle = document.getElementById("activeChatTitle");
     const activeChatSub = document.getElementById("activeChatSub");
+    const msgSearchToggle = document.getElementById("msgSearchToggle");
+    const msgSearchBar = document.getElementById("msgSearchBar");
+    const msgSearchInput = document.getElementById("msgSearchInput");
     const inspectBar = document.getElementById("inspectBar");
     const inspectText = document.getElementById("inspectText");
     const exitInspectBtn = document.getElementById("exitInspectBtn");
-
-    const mafiaPanel = document.getElementById("mafiaPanel");
-    const mafiaStatus = document.getElementById("mafiaStatus");
-    const mafiaAdminControls = document.getElementById("mafiaAdminControls");
-    const voteYesBtn = document.getElementById("voteYesBtn");
-    const voteNoBtn = document.getElementById("voteNoBtn");
-    const nightRoleSelect = document.getElementById("nightRoleSelect");
-    const nightTargetSelect = document.getElementById("nightTargetSelect");
-    const nightActionBtn = document.getElementById("nightActionBtn");
-    const dayTargetSelect = document.getElementById("dayTargetSelect");
-    const dayVoteBtn = document.getElementById("dayVoteBtn");
-    const phaseSelect = document.getElementById("phaseSelect");
-    const setPhaseBtn = document.getElementById("setPhaseBtn");
-    const nextRoundBtn = document.getElementById("nextRoundBtn");
-    const botAnnounceBtn = document.getElementById("botAnnounceBtn");
-
     const messagesListEl = document.getElementById("messagesList");
+    const replyBanner = document.getElementById("replyBanner");
+    const replyBannerText = document.getElementById("replyBannerText");
+    const cancelReplyBtn = document.getElementById("cancelReplyBtn");
     const emojiBar = document.getElementById("emojiBar");
-    const emojiToggleBtn = document.getElementById("emojiToggleBtn");
+    const emojiBtn = document.getElementById("emojiBtn");
     const imageBtn = document.getElementById("imageBtn");
     const fileBtn = document.getElementById("fileBtn");
     const voiceBtn = document.getElementById("voiceBtn");
@@ -500,133 +546,75 @@
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
 
-    function initials(label) {
-      const clean = (label || "6D").replace(/[^A-Za-zА-Яа-я0-9]/g, " ").trim();
-      const parts = clean.split(/\s+/);
-      return ((parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "")).toUpperCase() || "6D";
+    const contextBackdrop = document.getElementById("contextBackdrop");
+    const quickReactionsEl = document.getElementById("quickReactions");
+    const forwardBackdrop = document.getElementById("forwardBackdrop");
+    const forwardListEl = document.getElementById("forwardList");
+
+    function dmRoomName(a, b) { return [a, b].sort().join("_"); }
+    function isInspectMode() { return Boolean(isAdmin && inspectUid && inspectUid !== currentUid); }
+    function initials(s) {
+      const p = (s || "6D").replace(/[^A-Za-z0-9]/g, " ").trim().split(/\s+/);
+      return ((p[0]?.[0] || "") + (p[1]?.[0] || p[0]?.[1] || "")).toUpperCase() || "6D";
+    }
+    function formatTime(ts) {
+      const d = ts?.toDate ? ts.toDate() : new Date();
+      return d.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" });
+    }
+    function formatDate(ts) {
+      const d = ts?.toDate ? ts.toDate() : new Date();
+      return d.toLocaleDateString("uz-UZ", { day: "numeric", month: "long", year: "numeric" });
     }
 
-    function dmRoomName(a, b) {
-      return [a, b].sort().join("_");
+    function syncResponsive() {
+      const mobile = window.innerWidth <= 820;
+      menuBtn.style.display = mobile ? "grid" : "none";
+      closeSidebarBtn.style.display = mobile ? "grid" : "none";
     }
-
-    function isInspectMode() {
-      return Boolean(isAdmin && inspectUid && inspectUid !== currentUid);
-    }
-
-    function renderEmojiBar() {
-      emojiBar.innerHTML = "";
-      EMOJIS.forEach(em => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "emoji-btn";
-        btn.textContent = em;
-        btn.onclick = () => {
-          messageInput.value += em;
-          messageInput.focus();
-        };
-        emojiBar.appendChild(btn);
-      });
-    }
+    window.addEventListener("resize", syncResponsive);
+    menuBtn.onclick = () => sidebar.classList.add("mobile-open");
+    closeSidebarBtn.onclick = () => sidebar.classList.remove("mobile-open");
 
     function applyPermissionsUI() {
       const readOnly = isInspectMode();
-
       adminSelect.style.display = isAdmin ? "inline-block" : "none";
       banBtn.style.display = isAdmin ? "inline-block" : "none";
-      roleBadge.style.display = isAdmin ? "inline-block" : "none";
-
       inspectBar.style.display = readOnly ? "flex" : "none";
-      if (readOnly) {
-        const label = profiles[inspectUid] || inspectUid;
-        inspectText.textContent = `Faqat ko‘rish rejimi: ${label} yozishmalarini ko‘ryapsiz (nomidan yozish/Mafia amallari taqiqlangan).`;
-      }
+      if (readOnly) inspectText.textContent = `Faqat ko‘rish rejimi: ${profiles[inspectUid] || inspectUid}`;
 
-      const canWriteRoom = !readOnly && !activeRoom.startsWith("bot_");
-      messageInput.disabled = !canWriteRoom;
-      sendBtn.disabled = !canWriteRoom;
-      imageBtn.disabled = !canWriteRoom;
-      fileBtn.disabled = !canWriteRoom;
-      voiceBtn.disabled = !canWriteRoom;
-      emojiToggleBtn.disabled = !canWriteRoom;
-      if (!canWriteRoom) emojiBar.classList.remove("show");
-      composerForm.classList.toggle("locked", !canWriteRoom);
+      const canWrite = !readOnly && !activeRoom.startsWith("bot_");
+      [messageInput, sendBtn, emojiBtn, imageBtn, fileBtn, voiceBtn].forEach(el => { el.disabled = !canWrite; });
       blockBtn.disabled = readOnly || !activePeer;
-
-      const isMafiaRoom = activeRoom === "mafia";
-      mafiaPanel.classList.toggle("show", isMafiaRoom);
-      mafiaAdminControls.style.display = (isAdmin && !readOnly) ? "inline-flex" : "none";
-
-      const mafiaActionLocked = readOnly || !isMafiaRoom;
-      [voteYesBtn, voteNoBtn, nightRoleSelect, nightTargetSelect, nightActionBtn, dayTargetSelect, dayVoteBtn]
-        .forEach(el => { el.disabled = mafiaActionLocked; });
-    }
-
-    function populateTargetSelects() {
-      const options = MEMBERS.map(id => `<option value="${id}">${profiles[id] || id}</option>`).join("");
-      nightTargetSelect.innerHTML = `<option value="">Nishon...</option>` + options;
-      dayTargetSelect.innerHTML = `<option value="">Kunduzgi ovoz...</option>` + options;
-    }
-
-    function subscribeGameState() {
-      if (unsubscribeGame) unsubscribeGame();
-      unsubscribeGame = onSnapshot(doc(db, "games", "current"), snap => {
-        if (snap.exists()) {
-          gameState = {
-            round: snap.data().round ?? 1,
-            phase: snap.data().phase ?? "lobby",
-            night: snap.data().night ?? 1,
-            day: snap.data().day ?? 1
-          };
-          phaseSelect.value = gameState.phase;
-        }
-        mafiaStatus.textContent = `🎭 Mafia: raund ${gameState.round} • ${gameState.phase}`;
-      });
+      if (!canWrite) { replyTarget = null; replyBanner.classList.remove("show"); emojiBar.classList.remove("show"); }
     }
 
     function renderSidebar() {
       const q = searchInput.value.trim().toLowerCase();
       chatListEl.innerHTML = "";
+      const baseUid = inspectUid || currentUid;
 
-      const rooms = [
-        { room: "umumiy", title: "Umumiy chat", sub: "umumiy", peer: null, kind: "room", icon: "🌐" },
-        { room: "mafia", title: "Mafia guruhi", sub: "o‘yin xonasi", peer: null, kind: "mafia", icon: "🎭" },
-        { room: `bot_${inspectUid || currentUid}`, title: "Bot oqimi", sub: "bildirishnomalar", peer: null, kind: "bot", icon: "🤖" }
-      ];
-
-      rooms.forEach(r => {
+      [
+        { room: "umumiy", title: "Umumiy chat", sub: "Hamma uchun guruh", peer: null, group: true, av: "👥" },
+        { room: `bot_${baseUid}`, title: "Bot oqimi", sub: "Bildirishnomalar", peer: null, group: false, av: "🤖" }
+      ].forEach(r => {
         if (q && !r.title.toLowerCase().includes(q)) return;
         const div = document.createElement("div");
         div.className = "chat-item" + (activeRoom === r.room ? " active" : "");
-        div.innerHTML = `
-          <div class="avatar ${r.kind}">${r.icon}</div>
-          <div class="chat-item-meta">
-            <div class="chat-item-title">${r.title}</div>
-            <div class="chat-item-sub">${r.sub}</div>
-          </div>
-        `;
-        div.onclick = () => selectRoom(r.room, r.title, r.peer, r.kind, r.icon);
+        div.innerHTML = `<div class="avatar ${r.group ? "group" : ""}">${r.av}</div><div class="chat-meta"><div class="chat-title">${r.title}</div><div class="chat-preview">${r.sub}</div></div>`;
+        div.onclick = () => selectRoom(r.room, r.title, r.peer, r.group, r.av, "Guruh chat");
         chatListEl.appendChild(div);
       });
 
-      const baseUid = inspectUid || currentUid;
-      MEMBERS.forEach(memberId => {
-        if (memberId === baseUid) return;
-        const name = profiles[memberId] || memberId;
-        if (q && !name.toLowerCase().includes(q) && !memberId.toLowerCase().includes(q)) return;
-
-        const room = dmRoomName(baseUid, memberId);
+      MEMBERS.forEach(id => {
+        if (id === baseUid) return;
+        const name = profiles[id] || id;
+        if (q && !name.toLowerCase().includes(q) && !id.toLowerCase().includes(q)) return;
+        const room = dmRoomName(baseUid, id);
+        const av = initials(name);
         const div = document.createElement("div");
         div.className = "chat-item" + (activeRoom === room ? " active" : "");
-        const av = initials(name);
-        div.innerHTML = `
-          <div class="avatar">${av}</div>
-          <div class="chat-item-meta">
-            <div class="chat-item-title">${name}</div>
-            <div class="chat-item-sub">${ADMINS.includes(memberId) ? "admin" : "shaxsiy chat"}</div>
-          </div>
-        `;
-        div.onclick = () => selectRoom(room, name, memberId, "user", av);
+        div.innerHTML = `<div class="avatar">${av}</div><div class="chat-meta"><div class="chat-title">${name}</div><div class="chat-preview">${ADMINS.includes(id) ? "admin" : "shaxsiy chat"}</div></div>`;
+        div.onclick = () => selectRoom(room, name, id, false, av, "Shaxsiy chat");
         chatListEl.appendChild(div);
       });
     }
@@ -634,351 +622,324 @@
     function populateAdminSelect() {
       if (!isAdmin) return;
       adminSelect.innerHTML = `<option value="">Akkaunt ko‘rish...</option>`;
-      MEMBERS.forEach(memberId => {
-        if (memberId === currentUid) return;
+      MEMBERS.forEach(id => {
+        if (id === currentUid) return;
         const opt = document.createElement("option");
-        opt.value = memberId;
-        opt.textContent = profiles[memberId] || memberId;
-        if (memberId === inspectUid) opt.selected = true;
+        opt.value = id; opt.textContent = profiles[id] || id;
+        if (id === inspectUid) opt.selected = true;
         adminSelect.appendChild(opt);
       });
     }
 
-    function selectRoom(room, title, peer, kind = "room", av = "6D") {
-      activeRoom = room;
-      activePeer = peer;
+    function selectRoom(room, title, peer, group = false, av = "👤", sub = "Onlayn") {
+      activeRoom = room; activePeer = peer;
       activeChatTitle.textContent = title;
-      activeChatSub.textContent = room;
-      activeAvatar.className = `avatar ${kind}`;
+      activeChatSub.textContent = group ? "1 kishi onlayn" : sub;
+      activeAvatar.className = "avatar" + (group ? " group" : "");
       activeAvatar.textContent = av;
+      sidebar.classList.remove("mobile-open");
       applyPermissionsUI();
       renderSidebar();
       subscribeRoom(room);
+    }
+
+    function renderMessages() {
+      const filter = msgSearchInput.value.trim().toLowerCase();
+      messagesListEl.innerHTML = "";
+      const viewerUid = inspectUid || currentUid;
+      let lastDate = "";
+
+      latestMessages.forEach(m => {
+        if (filter && !(m.text || "").toLowerCase().includes(filter)) return;
+        const dayStr = formatDate(m.time);
+        if (dayStr !== lastDate) {
+          lastDate = dayStr;
+          const div = document.createElement("div");
+          div.className = "date-divider";
+          div.textContent = dayStr;
+          messagesListEl.appendChild(div);
+        }
+
+        const isMine = m.from === viewerUid;
+        const senderName = m.from === "bot" ? "BOT" : (profiles[m.from] || m.from);
+        const row = document.createElement("div");
+        row.className = "msg-row" + (isMine ? " mine" : "");
+
+        const av = document.createElement("div");
+        av.className = "msg-avatar";
+        av.textContent = initials(senderName);
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg";
+        bubble.onclick = () => openContextMenu(m);
+
+        const sender = document.createElement("div");
+        sender.className = "msg-sender";
+        sender.textContent = senderName;
+        bubble.appendChild(sender);
+
+        if (m.forwardedFrom) {
+          const fwd = document.createElement("div");
+          fwd.className = "forward-tag";
+          fwd.textContent = `↗ Uzatilgan: ${profiles[m.forwardedFrom] || m.forwardedFrom}`;
+          bubble.appendChild(fwd);
+        }
+
+        if (m.replyTo) {
+          const q = document.createElement("div");
+          q.className = "reply-quote";
+          q.textContent = `${m.replyTo.fromName}: ${m.replyTo.text}`;
+          bubble.appendChild(q);
+        }
+
+        if (m.text) {
+          const txt = document.createElement("div");
+          txt.className = "msg-text";
+          txt.textContent = m.text;
+          bubble.appendChild(txt);
+        }
+        if (m.image) {
+          const img = document.createElement("img");
+          img.src = m.image; img.alt = "Rasm";
+          bubble.appendChild(img);
+        }
+        if (m.file?.data) {
+          const a = document.createElement("a");
+          a.href = m.file.data; a.download = m.file.name || "fayl";
+          a.textContent = `📎 ${m.file.name || "Fayl"}`;
+          a.style.color = "#93c5fd"; a.style.display = "inline-block"; a.style.marginTop = "6px";
+          a.onclick = e => e.stopPropagation();
+          bubble.appendChild(a);
+        }
+        if (m.voice) {
+          const audio = document.createElement("audio");
+          audio.controls = true; audio.src = m.voice;
+          audio.onclick = e => e.stopPropagation();
+          bubble.appendChild(audio);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "msg-footer";
+
+        const rx = document.createElement("div");
+        rx.className = "msg-reactions";
+        Object.entries(m.reactions || {}).forEach(([em, users]) => {
+          if (!users?.length) return;
+          const pill = document.createElement("span");
+          pill.className = "react-pill";
+          pill.textContent = `${em} ${users.length}`;
+          rx.appendChild(pill);
+        });
+        footer.appendChild(rx);
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.textContent = `${m.edited ? "tahrirlangan · " : ""}${formatTime(m.time)}`;
+
+        if (isMine || isAdmin) {
+          const del = document.createElement("button");
+          del.className = "msg-del";
+          del.type = "button";
+          del.textContent = "🗑";
+          del.onclick = e => { e.stopPropagation(); deleteMessage(m.id); };
+          meta.appendChild(del);
+        }
+        footer.appendChild(meta);
+        bubble.appendChild(footer);
+
+        row.appendChild(av);
+        row.appendChild(bubble);
+        messagesListEl.appendChild(row);
+      });
+      messagesListEl.scrollTop = messagesListEl.scrollHeight;
     }
 
     function subscribeRoom(room) {
       if (unsubscribeMsgs) unsubscribeMsgs();
       const q = query(collection(db, "chats", room, "messages"), orderBy("time", "asc"));
       unsubscribeMsgs = onSnapshot(q, snap => {
-        messagesListEl.innerHTML = "";
-        const viewerUid = inspectUid || currentUid;
-
-        snap.forEach(d => {
-          const m = d.data();
-          const div = document.createElement("div");
-          const isBot = m.from === "bot";
-          const isMine = m.from === viewerUid;
-
-          div.className = "msg" + (isBot ? " bot" : isMine ? " mine" : "");
-
-          const meta = document.createElement("div");
-          meta.className = "msg-meta";
-          meta.textContent = isBot ? "🤖 BOT" : (profiles[m.from] || m.from);
-          div.appendChild(meta);
-
-          if (m.text) {
-            const body = document.createElement("div");
-            body.textContent = m.text;
-            div.appendChild(body);
-          }
-          if (m.image) {
-            const img = document.createElement("img");
-            img.src = m.image;
-            img.alt = "Rasm";
-            div.appendChild(img);
-          }
-          if (m.file?.data) {
-            const a = document.createElement("a");
-            a.className = "file-chip";
-            a.href = m.file.data;
-            a.download = m.file.name || "fayl";
-            a.textContent = `📎 ${m.file.name || "Fayl"}`;
-            div.appendChild(a);
-          }
-          if (m.voice) {
-            const audio = document.createElement("audio");
-            audio.controls = true;
-            audio.src = m.voice;
-            div.appendChild(audio);
-          }
-
-          messagesListEl.appendChild(div);
-        });
-        messagesListEl.scrollTop = messagesListEl.scrollHeight;
+        latestMessages = [];
+        snap.forEach(d => latestMessages.push({ id: d.id, ...d.data() }));
+        renderMessages();
       });
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    async function toggleReaction(msg, emoji) {
+      if (isInspectMode() || !msg?.id) return;
+      const ref = doc(db, "chats", activeRoom, "messages", msg.id);
+      const cur = (await getDoc(ref)).data()?.reactions || {};
+      const set = new Set(cur[emoji] || []);
+      set.has(currentUid) ? set.delete(currentUid) : set.add(currentUid);
+      cur[emoji] = [...set];
+      await setDoc(ref, { reactions: cur }, { merge: true });
     }
 
-    emojiToggleBtn.addEventListener("click", () => {
-      if (!messageInput.disabled) emojiBar.classList.toggle("show");
+    async function deleteMessage(id) {
+      if (isInspectMode() || !id) return;
+      await deleteDoc(doc(db, "chats", activeRoom, "messages", id));
+    }
+
+    function openContextMenu(msg) {
+      contextMsg = msg;
+      contextBackdrop.classList.add("show");
+    }
+    function closeContextMenu() { contextBackdrop.classList.remove("show"); }
+
+    quickReactionsEl.innerHTML = QUICK_EMOJIS.map(e => `<button type="button">${e}</button>`).join("");
+    quickReactionsEl.querySelectorAll("button").forEach((btn, i) => {
+      btn.onclick = async () => { await toggleReaction(contextMsg, QUICK_EMOJIS[i]); closeContextMenu(); };
     });
 
-    imageBtn.addEventListener("click", () => {
-      if (!messageInput.disabled) imageInput.click();
-    });
+    document.getElementById("ctxReplyBtn").onclick = () => {
+      if (!contextMsg) return;
+      replyTarget = {
+        id: contextMsg.id,
+        fromName: contextMsg.from === "bot" ? "BOT" : (profiles[contextMsg.from] || contextMsg.from),
+        text: contextMsg.text || (contextMsg.image ? "[Rasm]" : "[Media]")
+      };
+      replyBannerText.textContent = `Javob: ${replyTarget.fromName} — ${replyTarget.text}`;
+      replyBanner.classList.add("show");
+      closeContextMenu();
+      messageInput.focus();
+    };
 
-    fileBtn.addEventListener("click", () => {
-      if (!messageInput.disabled) fileInput.click();
-    });
-
-    imageInput.addEventListener("change", async () => {
-      const file = imageInput.files?.[0];
-      imageInput.value = "";
-      if (!file || isInspectMode() || activeRoom.startsWith("bot_")) return;
-      if (file.size > 750_000) {
-        alert("Rasm hajmi 750 KB dan kichik bo‘lsin.");
-        return;
-      }
-      const dataUrl = await readFileAsDataURL(file);
-      await addDoc(collection(db, "chats", activeRoom, "messages"), {
-        from: currentUid,
-        image: dataUrl,
-        time: serverTimestamp()
-      });
-    });
-
-    fileInput.addEventListener("change", async () => {
-      const file = fileInput.files?.[0];
-      fileInput.value = "";
-      if (!file || isInspectMode() || activeRoom.startsWith("bot_")) return;
-      if (file.size > 750_000) {
-        alert("Fayl hajmi 750 KB dan kichik bo‘lsin.");
-        return;
-      }
-      const dataUrl = await readFileAsDataURL(file);
-      await addDoc(collection(db, "chats", activeRoom, "messages"), {
-        from: currentUid,
-        file: { name: file.name, data: dataUrl },
-        time: serverTimestamp()
-      });
-    });
-
-    voiceBtn.addEventListener("click", async () => {
-      if (isInspectMode() || activeRoom.startsWith("bot_")) return;
-
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        alert("Brauzer ovoz yozishni qo‘llamaydi.");
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => {
-          if (e.data.size > 0) audioChunks.push(e.data);
-        };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          voiceBtn.classList.remove("recording");
-          voiceBtn.textContent = "🎙️";
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
-          if (blob.size > 750_000) {
-            alert("Ovozli xabar juda uzun.");
-            return;
-          }
-          const dataUrl = await readFileAsDataURL(blob);
-          await addDoc(collection(db, "chats", activeRoom, "messages"), {
+    document.getElementById("ctxForwardBtn").onclick = () => {
+      closeContextMenu();
+      forwardListEl.innerHTML = "";
+      const baseUid = inspectUid || currentUid;
+      const targets = [
+        { room: "umumiy", label: "Umumiy chat" },
+        ...MEMBERS.filter(id => id !== baseUid).map(id => ({ room: dmRoomName(baseUid, id), label: profiles[id] || id }))
+      ];
+      targets.forEach(t => {
+        const b = document.createElement("button");
+        b.className = "menu-action"; b.type = "button"; b.textContent = t.label;
+        b.onclick = async () => {
+          if (isInspectMode() || !contextMsg) return;
+          await addDoc(collection(db, "chats", t.room, "messages"), {
             from: currentUid,
-            voice: dataUrl,
+            forwardedFrom: contextMsg.from,
+            text: contextMsg.text || "",
+            image: contextMsg.image || null,
+            file: contextMsg.file || null,
+            voice: contextMsg.voice || null,
             time: serverTimestamp()
           });
+          forwardBackdrop.classList.remove("show");
         };
-        mediaRecorder.start();
-        voiceBtn.classList.add("recording");
-        voiceBtn.textContent = "⏹️";
-      } catch {
-        alert("Mikrofon ruxsati berilmadi.");
-      }
-    });
-
-    async function sendVote(answer) {
-      if (isInspectMode() || activeRoom !== "mafia") return;
-      await setDoc(doc(db, "games", "current", "votes", currentUid), {
-        round: Number(gameState.round) || 1,
-        answer: Boolean(answer),
-        at: serverTimestamp()
+        forwardListEl.appendChild(b);
       });
-      alert(answer ? "Ovoz: Ha" : "Ovoz: Yo‘q");
-    }
+      forwardBackdrop.classList.add("show");
+    };
 
-    voteYesBtn.addEventListener("click", () => sendVote(true));
-    voteNoBtn.addEventListener("click", () => sendVote(false));
+    document.getElementById("ctxCopyBtn").onclick = async () => {
+      if (contextMsg?.text) await navigator.clipboard?.writeText(contextMsg.text);
+      closeContextMenu();
+    };
+    document.getElementById("ctxDeleteBtn").onclick = async () => {
+      if (contextMsg) await deleteMessage(contextMsg.id);
+      closeContextMenu();
+    };
+    document.getElementById("ctxCloseBtn").onclick = closeContextMenu;
+    contextBackdrop.onclick = closeContextMenu;
+    document.getElementById("forwardCloseBtn").onclick = () => forwardBackdrop.classList.remove("show");
+    forwardBackdrop.onclick = () => forwardBackdrop.classList.remove("show");
 
-    nightActionBtn.addEventListener("click", async () => {
-      if (isInspectMode() || activeRoom !== "mafia") return;
-      const target = nightTargetSelect.value;
-      if (!target) return;
-      await setDoc(doc(db, "games", "current", "actions", currentUid), {
-        round: Number(gameState.round) || 1,
-        night: Number(gameState.night) || 1,
-        role: nightRoleSelect.value,
-        target,
-        at: serverTimestamp()
-      });
-      alert("Tungi harakat yuborildi.");
-    });
+    cancelReplyBtn.onclick = () => { replyTarget = null; replyBanner.classList.remove("show"); };
+    msgSearchToggle.onclick = () => { msgSearchBar.classList.toggle("show"); msgSearchInput.focus(); };
+    msgSearchInput.oninput = renderMessages;
 
-    dayVoteBtn.addEventListener("click", async () => {
-      if (isInspectMode() || activeRoom !== "mafia") return;
-      const target = dayTargetSelect.value;
-      if (!target) return;
-      await setDoc(doc(db, "games", "current", "dayVotes", currentUid), {
-        round: Number(gameState.round) || 1,
-        day: Number(gameState.day) || 1,
-        target,
-        at: serverTimestamp()
-      });
-      alert("Kunduzgi ovoz berildi.");
-    });
+    emojiBar.innerHTML = EMOJIS.map(e => `<button class="emoji-btn" type="button">${e}</button>`).join("");
+    emojiBar.querySelectorAll("button").forEach(b => { b.onclick = () => { messageInput.value += b.textContent; messageInput.focus(); }; });
+    emojiBtn.onclick = () => { if (!messageInput.disabled) emojiBar.classList.toggle("show"); };
+    imageBtn.onclick = () => { if (!messageInput.disabled) imageInput.click(); };
+    fileBtn.onclick = () => { if (!messageInput.disabled) fileInput.click(); };
 
-    setPhaseBtn.addEventListener("click", async () => {
-      if (!isAdmin || isInspectMode()) return;
-      await setDoc(doc(db, "games", "current"), {
-        ...gameState,
-        phase: phaseSelect.value
-      }, { merge: true });
-    });
+    const toDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    imageInput.onchange = async () => {
+      const f = imageInput.files?.[0]; imageInput.value = "";
+      if (!f || f.size > 750_000 || isInspectMode()) return;
+      await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, image: await toDataUrl(f), replyTo: replyTarget, time: serverTimestamp() });
+      replyTarget = null; replyBanner.classList.remove("show");
+    };
+    fileInput.onchange = async () => {
+      const f = fileInput.files?.[0]; fileInput.value = "";
+      if (!f || f.size > 750_000 || isInspectMode()) return;
+      await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, file: { name: f.name, data: await toDataUrl(f) }, replyTo: replyTarget, time: serverTimestamp() });
+      replyTarget = null; replyBanner.classList.remove("show");
+    };
+    voiceBtn.onclick = async () => {
+      if (isInspectMode()) return;
+      if (mediaRecorder?.state === "recording") { mediaRecorder.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = []; mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          voiceBtn.classList.remove("recording"); voiceBtn.textContent = "🎙️";
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          if (blob.size <= 750_000) await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, voice: await toDataUrl(blob), replyTo: replyTarget, time: serverTimestamp() });
+          replyTarget = null; replyBanner.classList.remove("show");
+        };
+        mediaRecorder.start(); voiceBtn.classList.add("recording"); voiceBtn.textContent = "⏹️";
+      } catch { alert("Mikrofon ruxsati berilmadi."); }
+    };
 
-    nextRoundBtn.addEventListener("click", async () => {
-      if (!isAdmin || isInspectMode()) return;
-      const nextRound = (Number(gameState.round) || 1) + 1;
-      await setDoc(doc(db, "games", "current"), {
-        ...gameState,
-        round: nextRound,
-        night: nextRound,
-        day: nextRound,
-        phase: "night"
-      }, { merge: true });
-    });
-
-    botAnnounceBtn.addEventListener("click", async () => {
-      if (!isAdmin || isInspectMode()) return;
-      const text = prompt("Bot e'lon matni:");
-      if (!text || !text.trim()) return;
-      await addDoc(collection(db, "chats", "mafia", "messages"), {
-        from: "bot",
-        text: text.trim(),
-        time: serverTimestamp()
-      });
-    });
-
-    adminSelect.addEventListener("change", () => {
-      inspectUid = adminSelect.value || null;
-      const baseUid = inspectUid || currentUid;
-      applyPermissionsUI();
-      renderSidebar();
-      selectRoom(`bot_${baseUid}`, inspectUid ? `Bot: ${profiles[inspectUid] || inspectUid}` : "Bot oqimi", null, "bot", "🤖");
-    });
-
-    exitInspectBtn.addEventListener("click", () => {
-      inspectUid = null;
-      adminSelect.value = "";
-      applyPermissionsUI();
-      renderSidebar();
-      selectRoom("umumiy", "Umumiy chat", null, "room", "🌐");
-    });
-
-    banBtn.addEventListener("click", async () => {
-      if (!isAdmin) return;
-      const target = inspectUid || activePeer;
-      if (!target || ADMINS.includes(target)) return;
-      const ref = doc(db, "bans", target);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        await deleteDoc(ref);
-        alert(`${target} ban'dan olindi.`);
-      } else {
-        await setDoc(ref, { until: null, by: currentUid });
-        alert(`${target} ban qilindi.`);
-      }
-    });
-
-    blockBtn.addEventListener("click", async () => {
-      if (isInspectMode() || !activePeer) return;
-      const ref = doc(db, "blocks", currentUid);
-      const snap = await getDoc(ref);
-      const currentMap = snap.exists() ? (snap.data().users || {}) : {};
-      currentMap[activePeer] = !currentMap[activePeer];
-      await setDoc(ref, { users: currentMap, updatedAt: serverTimestamp() });
-      alert(currentMap[activePeer] ? "Foydalanuvchi bloklandi." : "Blokdan chiqarildi.");
-    });
-
-    composerForm.addEventListener("submit", async (e) => {
+    composerForm.onsubmit = async e => {
       e.preventDefault();
       if (isInspectMode() || activeRoom.startsWith("bot_")) return;
       const text = messageInput.value.trim();
       if (!text) return;
-
       await addDoc(collection(db, "chats", activeRoom, "messages"), {
-        from: currentUid,
-        text,
-        time: serverTimestamp()
+        from: currentUid, text, replyTo: replyTarget, time: serverTimestamp()
       });
-      messageInput.value = "";
-    });
+      messageInput.value = ""; replyTarget = null; replyBanner.classList.remove("show");
+    };
 
-    searchInput.addEventListener("input", renderSidebar);
-
-    loginBtn.addEventListener("click", async () => {
+    adminSelect.onchange = () => {
+      inspectUid = adminSelect.value || null;
+      applyPermissionsUI(); renderSidebar();
+      selectRoom(`bot_${inspectUid || currentUid}`, inspectUid ? `Bot: ${profiles[inspectUid] || inspectUid}` : "Bot oqimi", null, false, "🤖", "Bildirishnomalar");
+    };
+    exitInspectBtn.onclick = () => { inspectUid = null; adminSelect.value = ""; applyPermissionsUI(); renderSidebar(); selectRoom("umumiy", "Umumiy chat", null, true, "👥", "1 kishi onlayn"); };
+    banBtn.onclick = async () => {
+      const target = inspectUid || activePeer;
+      if (!isAdmin || !target || ADMINS.includes(target)) return;
+      const ref = doc(db, "bans", target);
+      (await getDoc(ref)).exists() ? await deleteDoc(ref) : await setDoc(ref, { until: null, by: currentUid });
+      alert(`${target} ban holati yangilandi.`);
+    };
+    blockBtn.onclick = async () => {
+      if (isInspectMode() || !activePeer) return;
+      const ref = doc(db, "blocks", currentUid);
+      const map = (await getDoc(ref)).data()?.users || {};
+      map[activePeer] = !map[activePeer];
+      await setDoc(ref, { users: map, updatedAt: serverTimestamp() });
+      alert(map[activePeer] ? "Bloklandi." : "Blokdan chiqarildi.");
+    };
+    searchInput.oninput = renderSidebar;
+    loginBtn.onclick = async () => {
       authError.textContent = "";
-      const rawLogin = loginInput.value.trim().toLowerCase();
-      const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@mychat.uz`;
-      try {
-        await signInWithEmailAndPassword(auth, email, passwordInput.value);
-      } catch (err) {
-        authError.textContent = err.message;
-      }
-    });
+      const raw = loginInput.value.trim().toLowerCase();
+      try { await signInWithEmailAndPassword(auth, raw.includes("@") ? raw : `${raw}@mychat.uz`, passwordInput.value); }
+      catch (e) { authError.textContent = e.message; }
+    };
+    logoutBtn.onclick = async () => { unsubscribeMsgs?.(); await signOut(auth); };
 
-    logoutBtn.addEventListener("click", async () => {
-      if (unsubscribeMsgs) unsubscribeMsgs();
-      if (unsubscribeGame) unsubscribeGame();
-      await signOut(auth);
-    });
+    syncResponsive();
 
-    renderEmojiBar();
-
-    onAuthStateChanged(auth, async (user) => {
+    onAuthStateChanged(auth, async user => {
       if (!user || !user.email?.endsWith("@mychat.uz")) {
-        currentUid = null;
-        isAdmin = false;
-        inspectUid = null;
-        appScreen.style.display = "none";
-        authScreen.style.display = "flex";
-        return;
+        currentUid = null; isAdmin = false; inspectUid = null;
+        appScreen.style.display = "none"; authScreen.style.display = "flex"; return;
       }
-
-      currentUid = user.email.split("@")[0];
-      isAdmin = ADMINS.includes(currentUid);
-      inspectUid = null;
-
-      authScreen.style.display = "none";
-      appScreen.style.display = "grid";
-
-      const profSnap = await getDocs(collection(db, "profiles"));
-      profiles = {};
-      profSnap.forEach(d => { profiles[d.id] = d.data().name || d.id; });
-
-      populateAdminSelect();
-      populateTargetSelects();
-      subscribeGameState();
-      applyPermissionsUI();
-      renderSidebar();
-      selectRoom("umumiy", "Umumiy chat", null, "room", "🌐");
+      currentUid = user.email.split("@")[0]; isAdmin = ADMINS.includes(currentUid); inspectUid = null;
+      authScreen.style.display = "none"; appScreen.style.display = "grid";
+      const snap = await getDocs(collection(db, "profiles"));
+      profiles = {}; snap.forEach(d => { profiles[d.id] = d.data().name || d.id; });
+      populateAdminSelect(); applyPermissionsUI(); renderSidebar();
+      selectRoom("umumiy", "Umumiy chat", null, true, "👥", "1 kishi onlayn");
     });
   </script>
 </body>
