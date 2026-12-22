@@ -6,17 +6,17 @@
   <title>6-d chat</title>
   <style>
     :root {
-      --bg-0: #070d1b;
-      --bg-1: #0f172a;
-      --bg-2: #111c33;
-      --card: rgba(17, 28, 51, 0.85);
-      --border: rgba(148, 163, 184, 0.18);
+      --bg-0: #060914;
+      --bg-1: #0b1024;
+      --rail: #070b17;
+      --panel: rgba(16, 20, 46, 0.9);
+      --card: rgba(24, 22, 62, 0.82);
+      --border: rgba(129, 140, 248, 0.24);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #6366f1;
-      --danger: #991b1b;
-      --bot: #312e81;
+      --violet: #6d28d9;
+      --blue: #2563eb;
+      --emerald: #10b981;
     }
     * { box-sizing: border-box; }
     body {
@@ -24,82 +24,92 @@
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 12% 15%, rgba(59, 130, 246, 0.22), transparent 36%),
-        radial-gradient(circle at 88% 80%, rgba(99, 102, 241, 0.22), transparent 40%),
-        linear-gradient(160deg, var(--bg-0), var(--bg-1));
+        radial-gradient(circle at 18% 20%, rgba(109, 40, 217, 0.22), transparent 38%),
+        radial-gradient(circle at 82% 78%, rgba(37, 99, 235, 0.18), transparent 42%),
+        linear-gradient(155deg, var(--bg-0), var(--bg-1));
     }
     .app {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 56px 310px 1fr;
       height: 100vh;
     }
+    .rail {
+      background: var(--rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 10px;
+    }
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      background: rgba(30, 27, 75, 0.55);
+      color: #e2e8f0;
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0;
+    }
+    .rail-btn.active, .rail-btn:hover {
+      border-color: rgba(167, 139, 250, 0.65);
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.55), rgba(37, 99, 235, 0.45));
+    }
+    .rail-spacer { flex: 1; }
     .sidebar {
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       min-height: 0;
-      background: rgba(11, 19, 36, 0.9);
+      background: var(--panel);
       backdrop-filter: blur(12px);
     }
     .topbar {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(12, 16, 38, 0.85);
     }
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
-    }
-    .search-box {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-    }
+    .search-box { padding: 8px 12px; border-bottom: 1px solid var(--border); }
     .search-box input {
       width: 100%;
       padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(7, 13, 27, 0.85);
+      background: rgba(7, 11, 23, 0.9);
       color: #fff;
       outline: none;
     }
-    .search-box input:focus { border-color: var(--accent); }
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px;
+    .sec-label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      padding: 10px 8px 4px;
+      font-weight: 700;
     }
+    .chat-list { flex: 1; overflow-y: auto; padding: 8px; }
     .chat-item {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 12px;
       cursor: pointer;
       margin-bottom: 4px;
-      transition: background 0.15s ease, transform 0.15s ease;
+      border: 1px solid transparent;
     }
-    .chat-item:hover {
-      background: rgba(51, 65, 85, 0.45);
-      transform: translateX(2px);
-    }
+    .chat-item:hover { background: rgba(67, 56, 202, 0.22); }
     .chat-item.active {
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(99, 102, 241, 0.28));
-      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.35), rgba(37, 99, 235, 0.25));
+      border-color: rgba(139, 92, 246, 0.55);
     }
     .avatar {
       width: 34px;
@@ -110,41 +120,24 @@
       font-weight: 700;
       font-size: 13px;
       color: #fff;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
       flex-shrink: 0;
     }
-    .avatar.room { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
-    .avatar.mafia { background: linear-gradient(135deg, #be123c, #4c1d95); }
-    .avatar.bot { background: linear-gradient(135deg, #4338ca, #06b6d4); }
     .chat-item-meta { min-width: 0; flex: 1; }
-    .chat-item-title {
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .chat-item-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .pill {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.16);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.3);
-    }
-    .chat-area {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
+    .chat-item-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-item-sub { font-size: 11px; color: var(--muted); }
+    .workspace { display: flex; flex-direction: column; min-height: 0; }
+    .pinned-bar {
+      padding: 7px 14px;
+      font-size: 12px;
+      color: #fde68a;
+      background: rgba(120, 53, 15, 0.25);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
     }
     .inspect-bar {
       display: none;
       padding: 8px 14px;
-      background: rgba(127, 29, 29, 0.55);
+      background: rgba(127, 29, 29, 0.6);
       color: #fecdd3;
       font-size: 13px;
       border-bottom: 1px solid rgba(248, 113, 113, 0.45);
@@ -152,17 +145,6 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .mafia-panel {
-      display: none;
-      padding: 10px 14px;
-      background: linear-gradient(90deg, rgba(49, 46, 129, 0.45), rgba(136, 19, 55, 0.32));
-      border-bottom: 1px solid rgba(129, 140, 248, 0.35);
-      font-size: 13px;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .mafia-panel.show { display: flex; }
     .messages {
       flex: 1;
       overflow-y: auto;
@@ -178,139 +160,118 @@
       background: var(--card);
       border: 1px solid var(--border);
       word-break: break-word;
-      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.25);
     }
     .msg.mine {
       align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      border-color: rgba(147, 197, 253, 0.35);
+      background: linear-gradient(135deg, rgba(109, 40, 217, 0.85), rgba(37, 99, 235, 0.85));
     }
     .msg.bot {
       align-self: center;
-      background: linear-gradient(135deg, #312e81, #1e1b4b);
-      border-color: rgba(165, 180, 252, 0.35);
+      background: rgba(49, 46, 129, 0.85);
       font-size: 13px;
     }
-    .msg-meta {
+    .msg-meta { font-size: 11px; color: #c4b5fd; margin-bottom: 4px; font-weight: 600; }
+    .msg img { display: block; max-width: 280px; max-height: 260px; border-radius: 10px; margin-top: 6px; }
+    .msg audio { display: block; max-width: 260px; height: 36px; margin-top: 6px; }
+    .reactions { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+    .react-chip {
       font-size: 11px;
-      opacity: 0.78;
-      margin-bottom: 4px;
-    }
-    .msg img {
-      display: block;
-      max-width: 280px;
-      max-height: 260px;
-      border-radius: 10px;
-      margin-top: 4px;
-      object-fit: cover;
-    }
-    .msg audio {
-      display: block;
-      max-width: 260px;
-      height: 36px;
-      margin-top: 4px;
-    }
-    .file-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-      color: #93c5fd;
-      text-decoration: none;
-      font-size: 13px;
-    }
-    .emoji-bar {
-      display: none;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 8px 14px;
-      border-top: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.94);
-    }
-    .emoji-bar.show { display: flex; }
-    .emoji-btn {
-      padding: 5px 8px;
-      font-size: 18px;
-      line-height: 1;
-      border-radius: 8px;
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid transparent;
-    }
-    .emoji-btn:hover {
-      border-color: rgba(148, 163, 184, 0.4);
-      transform: scale(1.08);
-    }
-    .composer {
-      display: flex;
-      gap: 8px;
-      padding: 10px 14px;
-      border-top: 1px solid var(--border);
-      background: rgba(11, 19, 36, 0.95);
-      align-items: center;
-    }
-    .composer input[type="text"] {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(7, 13, 27, 0.9);
-      color: #fff;
-      outline: none;
-    }
-    .composer input[type="text"]:focus { border-color: var(--accent); }
-    select, button {
-      padding: 7px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.9);
-      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       cursor: pointer;
-      font-size: 13px;
     }
-    button:hover:not(:disabled) { filter: brightness(1.12); }
-    button.danger {
-      background: linear-gradient(135deg, #991b1b, #7f1d1d);
-      border-color: rgba(248, 113, 113, 0.4);
-    }
-    button.primary {
-      background: linear-gradient(135deg, #4f46e5, #2563eb);
-      border-color: rgba(129, 140, 248, 0.45);
-    }
-    button.recording {
-      background: #dc2626;
-      border-color: #fca5a5;
-    }
-    .locked {
-      opacity: 0.45;
-      pointer-events: none;
-    }
-    .auth-box {
-      max-width: 380px;
-      margin: 84px auto;
-      padding: 24px;
+    .view-panel { display: none; flex: 1; overflow-y: auto; padding: 18px; flex-direction: column; gap: 14px; }
+    .view-panel.show { display: flex; }
+    .panel-card {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      background: rgba(17, 28, 51, 0.92);
-      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.6);
+      padding: 16px;
+    }
+    .mafia-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+    .game-tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .game-tab.active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+    .game-stage {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      background: rgba(6, 18, 14, 0.85);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 12px;
     }
-    .auth-box input {
-      padding: 10px 12px;
+    canvas#snakeCanvas {
+      background: #020604;
+      border: 1px solid rgba(16, 185, 129, 0.65);
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #070d1b;
-      color: #fff;
+    }
+    .pad-grid { display: grid; grid-template-columns: repeat(3, 44px); gap: 6px; justify-content: center; }
+    .xo-grid { display: grid; grid-template-columns: repeat(3, 74px); gap: 8px; }
+    .xo-cell {
+      width: 74px; height: 74px; border-radius: 12px; font-size: 28px; font-weight: 800;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399;
+    }
+    .arena {
+      width: 100%; height: 240px; position: relative;
+      background: #030906; border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 12px; overflow: hidden;
+    }
+    .target-dot {
+      width: 44px; height: 44px; border-radius: 50%; position: absolute; cursor: pointer;
+      background: radial-gradient(circle at 35% 35%, #a7f3d0, #10b981);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.85);
+      border: none;
+    }
+    .emoji-bar {
+      display: none; flex-wrap: wrap; gap: 6px; padding: 8px 14px;
+      border-top: 1px solid var(--border); background: rgba(12, 16, 38, 0.96);
+    }
+    .emoji-bar.show { display: flex; }
+    .composer {
+      display: flex; gap: 8px; padding: 10px 14px;
+      border-top: 1px solid var(--border); background: rgba(9, 13, 30, 0.96); align-items: center;
+    }
+    .composer input[type="text"] {
+      flex: 1; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(6, 9, 20, 0.9); color: #fff; outline: none;
+    }
+    select, button {
+      padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(30, 27, 75, 0.85); color: #fff; cursor: pointer; font-size: 13px;
+    }
+    button.primary { background: linear-gradient(135deg, #6d28d9, #2563eb); }
+    button.emerald { background: #059669; border-color: #34d399; }
+    button.danger { background: #991b1b; }
+    button.recording { background: #dc2626; }
+    .locked { opacity: 0.45; pointer-events: none; }
+    .auth-box {
+      max-width: 380px; margin: 84px auto; padding: 24px; border: 1px solid var(--border);
+      border-radius: 16px; background: rgba(16, 20, 46, 0.95);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .auth-box input {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #060914; color: #fff;
+    }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 52px 1fr; }
+      .sidebar { display: none; }
+      .mafia-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div id="authScreen" class="auth-box">
-    <div class="brand-badge"><span class="brand-dot"></span><span>6-d chat kirish</span></div>
+    <strong style="font-size:18px;">6-d chat kirish</strong>
     <input id="loginInput" type="text" placeholder="login (masalan: sh.abdulloh)" />
     <input id="passwordInput" type="password" placeholder="Parol" />
     <button id="loginBtn" class="primary" type="button">Kirish</button>
@@ -318,97 +279,184 @@
   </div>
 
   <div id="appScreen" class="app" style="display:none;">
+    <nav class="rail">
+      <button id="railChat" class="rail-btn active" title="Chat">💬</button>
+      <button id="railMafia" class="rail-btn" title="Mafiya">🎭</button>
+      <button id="railGames" class="rail-btn" title="O'yinlar">🎮</button>
+      <div class="rail-spacer"></div>
+      <button id="railLogout" class="rail-btn" title="Chiqish">↪</button>
+    </nav>
+
     <aside class="sidebar">
       <div class="topbar">
-        <div class="brand-badge"><span class="brand-dot"></span><span>6-d chat</span></div>
-        <select id="adminAccountSelect" style="display:none; max-width:155px;" title="Akkaunt ko'rish (read-only)">
+        <strong>6-d chat</strong>
+        <select id="adminAccountSelect" style="display:none; max-width:140px;">
           <option value="">Akkaunt ko‘rish...</option>
         </select>
         <button id="banBtn" class="danger" type="button" style="display:none;">Ban</button>
       </div>
       <div class="search-box">
-        <input id="searchInput" type="text" placeholder="Odam qidirish..." />
+        <input id="searchInput" type="text" placeholder="Qidirish..." />
       </div>
       <div id="chatList" class="chat-list"></div>
     </aside>
 
-    <main class="chat-area">
+    <main class="workspace">
       <div class="topbar">
         <div style="display:flex; align-items:center; gap:10px;">
-          <div id="activeAvatar" class="avatar room">6D</div>
+          <div id="activeAvatar" class="avatar">#</div>
           <div>
-            <strong id="activeChatTitle">Umumiy chat</strong>
-            <div id="activeChatSub" style="font-size:12px; color:var(--muted);">umumiy</div>
+            <strong id="activeChatTitle"># Umumiy chat</strong>
+            <div id="activeChatSub" style="font-size:12px; color:var(--muted);">Hamma uchun guruh</div>
           </div>
         </div>
         <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
-          <span id="roleBadge" class="pill" style="display:none;">ADMIN</span>
+          <button id="topMafiaBtn" type="button">🎭 Mafiya</button>
+          <button id="topGamesBtn" type="button">🎮 O‘yinlar</button>
           <button id="blockBtn" type="button">Bloklash</button>
           <button id="logoutBtn" type="button">Chiqish</button>
         </div>
       </div>
+
+      <div id="pinnedBar" class="pinned-bar">📌 Qadalgan: 6-d chat o‘yinlar va guruh xonalari tayyor.</div>
 
       <div id="inspectBar" class="inspect-bar">
         <span id="inspectText">Faqat ko‘rish rejimi.</span>
         <button id="exitInspectBtn" type="button">Rejimdan chiqish</button>
       </div>
 
-      <div id="mafiaPanel" class="mafia-panel">
-        <strong id="mafiaStatus">🎭 Mafia: raund 1 • lobby</strong>
-
-        <button id="voteYesBtn" type="button">👍 Ovoz: Ha</button>
-        <button id="voteNoBtn" type="button">👎 Ovoz: Yo‘q</button>
-
-        <select id="nightRoleSelect">
-          <option value="mafia">🌙 Tun: mafia</option>
-          <option value="doctor">💉 Tun: doctor</option>
-        </select>
-        <select id="nightTargetSelect">
-          <option value="">Nishon...</option>
-        </select>
-        <button id="nightActionBtn" class="primary" type="button">Tun harakati</button>
-
-        <select id="dayTargetSelect">
-          <option value="">☀️ Kunduzgi ovoz...</option>
-        </select>
-        <button id="dayVoteBtn" type="button">Ovoz berish</button>
-
-        <span id="mafiaAdminControls" style="display:none; gap:6px; align-items:center;">
-          <select id="phaseSelect">
-            <option value="lobby">lobby</option>
-            <option value="night">night</option>
-            <option value="day">day</option>
-            <option value="voting">voting</option>
-            <option value="ended">ended</option>
-          </select>
-          <button id="setPhaseBtn" type="button">Faza</button>
-          <button id="nextRoundBtn" type="button">+ Raund</button>
-          <button id="botAnnounceBtn" class="primary" type="button">🤖 Bot e’lon</button>
-        </span>
-      </div>
-
       <div id="messagesList" class="messages"></div>
+
+      <section id="mafiaView" class="view-panel">
+        <div class="topbar" style="border-radius:14px; border:1px solid var(--border);">
+          <div>
+            <strong>🎭 Mafiya</strong>
+            <div id="mafiaStatusSub" style="font-size:12px; color:var(--muted);">Raund 1 • lobby</div>
+          </div>
+          <div style="margin-left:auto; display:flex; gap:8px;">
+            <button id="backToChatFromMafia" type="button">💬 Chatga qaytish</button>
+            <button id="goGamesFromMafia" type="button">🎮 O‘yinlar</button>
+          </div>
+        </div>
+
+        <div class="mafia-grid">
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>⏳ Lobbi</strong>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button id="joinLobbyBtn" class="primary" type="button">+ Qo‘shilish</button>
+                <button id="leaveLobbyBtn" type="button">− Chiqish</button>
+                <button id="startMafiaBtn" class="emerald" type="button">▶ Boshlash</button>
+              </div>
+            </div>
+            <div id="lobbyList" style="margin-top:12px; font-size:13px; color:#cbd5e1;">O‘yinchilar (0)</div>
+
+            <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button id="voteYesBtn" type="button">👍 Ha</button>
+              <button id="voteNoBtn" type="button">👎 Yo‘q</button>
+              <select id="nightRoleSelect">
+                <option value="mafia">🌙 Tun: mafia</option>
+                <option value="doctor">💉 Tun: doctor</option>
+              </select>
+              <select id="nightTargetSelect"><option value="">Nishon...</option></select>
+              <button id="nightActionBtn" class="primary" type="button">Tun harakati</button>
+              <select id="dayTargetSelect"><option value="">☀️ Kunduz...</option></select>
+              <button id="dayVoteBtn" type="button">Ovoz</button>
+            </div>
+
+            <div id="mafiaAdminBox" style="display:none; margin-top:12px; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="phaseSelect">
+                <option value="lobby">lobby</option>
+                <option value="night">night</option>
+                <option value="day">day</option>
+                <option value="voting">voting</option>
+                <option value="ended">ended</option>
+              </select>
+              <button id="setPhaseBtn" type="button">Faza</button>
+              <button id="nextRoundBtn" type="button">+ Raund</button>
+              <button id="botAnnounceBtn" class="primary" type="button">🤖 Bot e’lon</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <strong>📜 O‘yin tarixi</strong>
+            <div id="mafiaHistory" style="margin-top:10px; font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:6px;">
+              Hozircha yozuv yo‘q.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gamesView" class="view-panel">
+        <div class="topbar" style="border-radius:14px; border:1px solid var(--border);">
+          <div>
+            <strong>🎮 Mini O‘yinlar</strong>
+            <div style="font-size:12px; color:var(--muted);">Chatdan biroz tanaffus qiling</div>
+          </div>
+          <div style="margin-left:auto; display:flex; gap:8px;">
+            <button id="goMafiaFromGames" type="button">🎭 Mafiya</button>
+            <button id="backToChatFromGames" type="button">← Chatga qaytish</button>
+          </div>
+        </div>
+
+        <div class="game-tabs">
+          <button class="game-tab active" data-tab="snake" type="button">🐍 Iloncha</button>
+          <button class="game-tab" data-tab="xo" type="button">❌⭕ X-O</button>
+          <button class="game-tab" data-tab="speed" type="button">🎯 Tezlik</button>
+        </div>
+
+        <div id="tabSnake" class="game-stage">
+          <strong>🐍 Iloncha (Snake)</strong>
+          <div id="snakeScore" style="font-size:13px; color:#6ee7b7;">Ochko: 0 | Rekord: 0</div>
+          <canvas id="snakeCanvas" width="320" height="320"></canvas>
+          <button id="snakeStartBtn" class="emerald" type="button">Boshlash / Qayta</button>
+          <div class="pad-grid">
+            <span></span>
+            <button class="pad-dir" data-dir="UP" type="button">↑</button>
+            <span></span>
+            <button class="pad-dir" data-dir="LEFT" type="button">←</button>
+            <button class="pad-dir" data-dir="DOWN" type="button">↓</button>
+            <button class="pad-dir" data-dir="RIGHT" type="button">→</button>
+          </div>
+        </div>
+
+        <div id="tabXo" class="game-stage" style="display:none;">
+          <strong>❌⭕ X-O (Tic-Tac-Toe)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="xoModeBot" class="emerald" type="button">Botga qarshi</button>
+            <button id="xoMode2p" type="button">2 o‘yinchi</button>
+            <button id="xoReset" type="button">Qayta</button>
+          </div>
+          <div id="xoStatus" style="font-size:13px; color:#6ee7b7;">Navbat: X</div>
+          <div id="xoGrid" class="xo-grid"></div>
+        </div>
+
+        <div id="tabSpeed" class="game-stage" style="display:none;">
+          <strong>🎯 Tezlik (Target Clicker)</strong>
+          <div id="speedStats" style="font-size:13px; color:#6ee7b7;">Ball: 0 | Vaqt: 15s | Rekord: 0</div>
+          <button id="speedStartBtn" class="emerald" type="button">Boshlash (15 soniya)</button>
+          <div id="speedArena" class="arena"></div>
+        </div>
+      </section>
 
       <div id="emojiBar" class="emoji-bar"></div>
 
       <form id="composerForm" class="composer">
         <button id="emojiToggleBtn" type="button" title="Emoji">😀</button>
-        <button id="imageBtn" type="button" title="Rasm yuborish">🖼️</button>
-        <button id="fileBtn" type="button" title="Fayl yuborish">📎</button>
-        <button id="voiceBtn" type="button" title="Ovozli xabar">🎙️</button>
+        <button id="imageBtn" type="button" title="Rasm">🖼️</button>
+        <button id="fileBtn" type="button" title="Fayl">📎</button>
+        <button id="voiceBtn" type="button" title="Ovoz">🎙️</button>
         <input id="imageInput" type="file" accept="image/*" style="display:none;" />
         <input id="fileInput" type="file" style="display:none;" />
         <input id="messageInput" type="text" placeholder="Xabar yozing..." autocomplete="off" />
-        <button id="sendBtn" class="primary" type="submit">Yuborish</button>
+        <button id="sendBtn" class="primary" type="submit">➤</button>
       </form>
     </main>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc,
       addDoc, query, orderBy, onSnapshot, serverTimestamp
@@ -430,27 +478,17 @@
       "x.umida","x.alisher","b.oybek","r.ilhom","q.aziza"
     ];
     const ADMINS = ["sh.abdulloh", "r.ilhom"];
-    const EMOJIS = [
-      "😀","😂","🤣","😍","😎","🔥","💯","👍","👎","👏","🙏","🎉",
-      "🎭","🌙","☀️","🔪","💉","🤖","❤️","💔","🤔","😮","😡","🫡"
-    ];
+    const EMOJIS = ["😀","😂","🤣","😍","😎","🔥","💯","👍","❤️","👏","🎭","🌙","☀️","🎮"];
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUid = null;
-    let isAdmin = false;
-    let inspectUid = null;
-    let activeRoom = "umumiy";
-    let activePeer = null;
-    let profiles = {};
-    let unsubscribeMsgs = null;
-    let unsubscribeGame = null;
-    let gameState = { round: 1, phase: "lobby", night: 1, day: 1 };
-
-    let mediaRecorder = null;
-    let audioChunks = [];
+    let currentUid = null, isAdmin = false, inspectUid = null;
+    let activeView = "chat", activeRoom = "umumiy", activePeer = null;
+    let profiles = {}, unsubscribeMsgs = null, unsubscribeGame = null;
+    let gameState = { round: 1, phase: "lobby", night: 1, day: 1, lobby: [], history: [] };
+    let mediaRecorder = null, audioChunks = [];
 
     const authScreen = document.getElementById("authScreen");
     const appScreen = document.getElementById("appScreen");
@@ -458,12 +496,11 @@
     const passwordInput = document.getElementById("passwordInput");
     const loginBtn = document.getElementById("loginBtn");
     const authError = document.getElementById("authError");
-
     const adminSelect = document.getElementById("adminAccountSelect");
     const banBtn = document.getElementById("banBtn");
-    const roleBadge = document.getElementById("roleBadge");
     const blockBtn = document.getElementById("blockBtn");
     const logoutBtn = document.getElementById("logoutBtn");
+    const railLogout = document.getElementById("railLogout");
     const searchInput = document.getElementById("searchInput");
     const chatListEl = document.getElementById("chatList");
     const activeAvatar = document.getElementById("activeAvatar");
@@ -472,23 +509,9 @@
     const inspectBar = document.getElementById("inspectBar");
     const inspectText = document.getElementById("inspectText");
     const exitInspectBtn = document.getElementById("exitInspectBtn");
-
-    const mafiaPanel = document.getElementById("mafiaPanel");
-    const mafiaStatus = document.getElementById("mafiaStatus");
-    const mafiaAdminControls = document.getElementById("mafiaAdminControls");
-    const voteYesBtn = document.getElementById("voteYesBtn");
-    const voteNoBtn = document.getElementById("voteNoBtn");
-    const nightRoleSelect = document.getElementById("nightRoleSelect");
-    const nightTargetSelect = document.getElementById("nightTargetSelect");
-    const nightActionBtn = document.getElementById("nightActionBtn");
-    const dayTargetSelect = document.getElementById("dayTargetSelect");
-    const dayVoteBtn = document.getElementById("dayVoteBtn");
-    const phaseSelect = document.getElementById("phaseSelect");
-    const setPhaseBtn = document.getElementById("setPhaseBtn");
-    const nextRoundBtn = document.getElementById("nextRoundBtn");
-    const botAnnounceBtn = document.getElementById("botAnnounceBtn");
-
     const messagesListEl = document.getElementById("messagesList");
+    const mafiaView = document.getElementById("mafiaView");
+    const gamesView = document.getElementById("gamesView");
     const emojiBar = document.getElementById("emojiBar");
     const emojiToggleBtn = document.getElementById("emojiToggleBtn");
     const imageBtn = document.getElementById("imageBtn");
@@ -500,133 +523,113 @@
     const messageInput = document.getElementById("messageInput");
     const sendBtn = document.getElementById("sendBtn");
 
-    function initials(label) {
-      const clean = (label || "6D").replace(/[^A-Za-zА-Яа-я0-9]/g, " ").trim();
-      const parts = clean.split(/\s+/);
-      return ((parts[0]?.[0] || "") + (parts[1]?.[0] || parts[0]?.[1] || "")).toUpperCase() || "6D";
+    const railChat = document.getElementById("railChat");
+    const railMafia = document.getElementById("railMafia");
+    const railGames = document.getElementById("railGames");
+
+    const mafiaStatusSub = document.getElementById("mafiaStatusSub");
+    const lobbyList = document.getElementById("lobbyList");
+    const mafiaHistory = document.getElementById("mafiaHistory");
+    const mafiaAdminBox = document.getElementById("mafiaAdminBox");
+    const nightTargetSelect = document.getElementById("nightTargetSelect");
+    const dayTargetSelect = document.getElementById("dayTargetSelect");
+    const phaseSelect = document.getElementById("phaseSelect");
+
+    function dmRoomName(a, b) { return [a, b].sort().join("_"); }
+    function isInspectMode() { return Boolean(isAdmin && inspectUid && inspectUid !== currentUid); }
+    function initials(s) {
+      const p = (s || "6D").replace(/[^A-Za-z0-9]/g, " ").trim().split(/\s+/);
+      return ((p[0]?.[0] || "") + (p[1]?.[0] || p[0]?.[1] || "")).toUpperCase() || "6D";
     }
 
-    function dmRoomName(a, b) {
-      return [a, b].sort().join("_");
-    }
+    function setView(view) {
+      activeView = view;
+      messagesListEl.style.display = view === "chat" ? "flex" : "none";
+      composerForm.style.display = view === "chat" ? "flex" : "none";
+      mafiaView.classList.toggle("show", view === "mafia");
+      gamesView.classList.toggle("show", view === "games");
+      if (view !== "chat") emojiBar.classList.remove("show");
 
-    function isInspectMode() {
-      return Boolean(isAdmin && inspectUid && inspectUid !== currentUid);
-    }
+      railChat.classList.toggle("active", view === "chat");
+      railMafia.classList.toggle("active", view === "mafia");
+      railGames.classList.toggle("active", view === "games");
 
-    function renderEmojiBar() {
-      emojiBar.innerHTML = "";
-      EMOJIS.forEach(em => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "emoji-btn";
-        btn.textContent = em;
-        btn.onclick = () => {
-          messageInput.value += em;
-          messageInput.focus();
-        };
-        emojiBar.appendChild(btn);
-      });
+      if (view === "mafia") {
+        activeChatTitle.textContent = "🎭 Mafiya";
+        activeChatSub.textContent = "Lobbi va o‘yin tarixi";
+        activeAvatar.textContent = "🎭";
+      } else if (view === "games") {
+        activeChatTitle.textContent = "🎮 Mini O‘yinlar";
+        activeChatSub.textContent = "Iloncha • X-O • Tezlik";
+        activeAvatar.textContent = "🎮";
+      }
+      applyPermissionsUI();
     }
 
     function applyPermissionsUI() {
       const readOnly = isInspectMode();
-
       adminSelect.style.display = isAdmin ? "inline-block" : "none";
       banBtn.style.display = isAdmin ? "inline-block" : "none";
-      roleBadge.style.display = isAdmin ? "inline-block" : "none";
-
       inspectBar.style.display = readOnly ? "flex" : "none";
-      if (readOnly) {
-        const label = profiles[inspectUid] || inspectUid;
-        inspectText.textContent = `Faqat ko‘rish rejimi: ${label} yozishmalarini ko‘ryapsiz (nomidan yozish/Mafia amallari taqiqlangan).`;
-      }
+      if (readOnly) inspectText.textContent = `Faqat ko‘rish rejimi: ${profiles[inspectUid] || inspectUid}`;
 
-      const canWriteRoom = !readOnly && !activeRoom.startsWith("bot_");
-      messageInput.disabled = !canWriteRoom;
-      sendBtn.disabled = !canWriteRoom;
-      imageBtn.disabled = !canWriteRoom;
-      fileBtn.disabled = !canWriteRoom;
-      voiceBtn.disabled = !canWriteRoom;
-      emojiToggleBtn.disabled = !canWriteRoom;
-      if (!canWriteRoom) emojiBar.classList.remove("show");
-      composerForm.classList.toggle("locked", !canWriteRoom);
-      blockBtn.disabled = readOnly || !activePeer;
-
-      const isMafiaRoom = activeRoom === "mafia";
-      mafiaPanel.classList.toggle("show", isMafiaRoom);
-      mafiaAdminControls.style.display = (isAdmin && !readOnly) ? "inline-flex" : "none";
-
-      const mafiaActionLocked = readOnly || !isMafiaRoom;
-      [voteYesBtn, voteNoBtn, nightRoleSelect, nightTargetSelect, nightActionBtn, dayTargetSelect, dayVoteBtn]
-        .forEach(el => { el.disabled = mafiaActionLocked; });
+      const canWrite = !readOnly && !activeRoom.startsWith("bot_");
+      [messageInput, sendBtn, imageBtn, fileBtn, voiceBtn, emojiToggleBtn].forEach(el => { el.disabled = !canWrite; });
+      composerForm.classList.toggle("locked", !canWrite);
+      blockBtn.disabled = readOnly || !activePeer || activeView !== "chat";
+      mafiaAdminBox.style.display = (isAdmin && !readOnly) ? "flex" : "none";
     }
 
     function populateTargetSelects() {
-      const options = MEMBERS.map(id => `<option value="${id}">${profiles[id] || id}</option>`).join("");
-      nightTargetSelect.innerHTML = `<option value="">Nishon...</option>` + options;
-      dayTargetSelect.innerHTML = `<option value="">Kunduzgi ovoz...</option>` + options;
+      const opts = MEMBERS.map(id => `<option value="${id}">${profiles[id] || id}</option>`).join("");
+      nightTargetSelect.innerHTML = `<option value="">Nishon...</option>` + opts;
+      dayTargetSelect.innerHTML = `<option value="">Kunduz...</option>` + opts;
+    }
+
+    function renderMafiaUI() {
+      mafiaStatusSub.textContent = `Raund ${gameState.round} • ${gameState.phase}`;
+      phaseSelect.value = gameState.phase || "lobby";
+      const list = Array.isArray(gameState.lobby) ? gameState.lobby : [];
+      lobbyList.textContent = `O‘yinchilar (${list.length}): ` + (list.map(u => profiles[u] || u).join(", ") || "bo‘sh");
+      const hist = Array.isArray(gameState.history) ? gameState.history : [];
+      mafiaHistory.innerHTML = hist.length ? hist.slice(-8).reverse().map(h => `<div>• ${h}</div>`).join("") : "Hozircha yozuv yo‘q.";
     }
 
     function subscribeGameState() {
       if (unsubscribeGame) unsubscribeGame();
       unsubscribeGame = onSnapshot(doc(db, "games", "current"), snap => {
-        if (snap.exists()) {
-          gameState = {
-            round: snap.data().round ?? 1,
-            phase: snap.data().phase ?? "lobby",
-            night: snap.data().night ?? 1,
-            day: snap.data().day ?? 1
-          };
-          phaseSelect.value = gameState.phase;
-        }
-        mafiaStatus.textContent = `🎭 Mafia: raund ${gameState.round} • ${gameState.phase}`;
+        if (snap.exists()) gameState = { round: 1, phase: "lobby", night: 1, day: 1, lobby: [], history: [], ...snap.data() };
+        renderMafiaUI();
       });
     }
 
     function renderSidebar() {
       const q = searchInput.value.trim().toLowerCase();
-      chatListEl.innerHTML = "";
-
-      const rooms = [
-        { room: "umumiy", title: "Umumiy chat", sub: "umumiy", peer: null, kind: "room", icon: "🌐" },
-        { room: "mafia", title: "Mafia guruhi", sub: "o‘yin xonasi", peer: null, kind: "mafia", icon: "🎭" },
-        { room: `bot_${inspectUid || currentUid}`, title: "Bot oqimi", sub: "bildirishnomalar", peer: null, kind: "bot", icon: "🤖" }
-      ];
-
-      rooms.forEach(r => {
+      chatListEl.innerHTML = `<div class="sec-label">Guruhlar</div>`;
+      [
+        { room: "umumiy", title: "# Umumiy chat", sub: "Hamma uchun guruh", peer: null, av: "#" },
+        { room: `bot_${inspectUid || currentUid}`, title: "Bot oqimi", sub: "Bildirishnomalar", peer: null, av: "🤖" }
+      ].forEach(r => {
         if (q && !r.title.toLowerCase().includes(q)) return;
         const div = document.createElement("div");
-        div.className = "chat-item" + (activeRoom === r.room ? " active" : "");
-        div.innerHTML = `
-          <div class="avatar ${r.kind}">${r.icon}</div>
-          <div class="chat-item-meta">
-            <div class="chat-item-title">${r.title}</div>
-            <div class="chat-item-sub">${r.sub}</div>
-          </div>
-        `;
-        div.onclick = () => selectRoom(r.room, r.title, r.peer, r.kind, r.icon);
+        div.className = "chat-item" + (activeView === "chat" && activeRoom === r.room ? " active" : "");
+        div.innerHTML = `<div class="avatar">${r.av}</div><div class="chat-item-meta"><div class="chat-item-title">${r.title}</div><div class="chat-item-sub">${r.sub}</div></div>`;
+        div.onclick = () => selectRoom(r.room, r.title, r.peer, r.av, r.sub);
         chatListEl.appendChild(div);
       });
 
+      chatListEl.insertAdjacentHTML("beforeend", `<div class="sec-label">Foydalanuvchilar</div>`);
       const baseUid = inspectUid || currentUid;
-      MEMBERS.forEach(memberId => {
-        if (memberId === baseUid) return;
-        const name = profiles[memberId] || memberId;
-        if (q && !name.toLowerCase().includes(q) && !memberId.toLowerCase().includes(q)) return;
-
-        const room = dmRoomName(baseUid, memberId);
-        const div = document.createElement("div");
-        div.className = "chat-item" + (activeRoom === room ? " active" : "");
+      MEMBERS.forEach(id => {
+        if (id === baseUid) return;
+        const name = profiles[id] || id;
+        if (q && !name.toLowerCase().includes(q) && !id.toLowerCase().includes(q)) return;
+        const room = dmRoomName(baseUid, id);
         const av = initials(name);
-        div.innerHTML = `
-          <div class="avatar">${av}</div>
-          <div class="chat-item-meta">
-            <div class="chat-item-title">${name}</div>
-            <div class="chat-item-sub">${ADMINS.includes(memberId) ? "admin" : "shaxsiy chat"}</div>
-          </div>
-        `;
-        div.onclick = () => selectRoom(room, name, memberId, "user", av);
+        const div = document.createElement("div");
+        div.className = "chat-item" + (activeView === "chat" && activeRoom === room ? " active" : "");
+        div.innerHTML = `<div class="avatar">${av}</div><div class="chat-item-meta"><div class="chat-item-title">${name}</div><div class="chat-item-sub">${ADMINS.includes(id) ? "admin" : "shaxsiy chat"}</div></div>`;
+        div.onclick = () => selectRoom(room, name, id, av, "Shaxsiy chat");
         chatListEl.appendChild(div);
       });
     }
@@ -634,24 +637,19 @@
     function populateAdminSelect() {
       if (!isAdmin) return;
       adminSelect.innerHTML = `<option value="">Akkaunt ko‘rish...</option>`;
-      MEMBERS.forEach(memberId => {
-        if (memberId === currentUid) return;
+      MEMBERS.forEach(id => {
+        if (id === currentUid) return;
         const opt = document.createElement("option");
-        opt.value = memberId;
-        opt.textContent = profiles[memberId] || memberId;
-        if (memberId === inspectUid) opt.selected = true;
+        opt.value = id; opt.textContent = profiles[id] || id;
+        if (id === inspectUid) opt.selected = true;
         adminSelect.appendChild(opt);
       });
     }
 
-    function selectRoom(room, title, peer, kind = "room", av = "6D") {
-      activeRoom = room;
-      activePeer = peer;
-      activeChatTitle.textContent = title;
-      activeChatSub.textContent = room;
-      activeAvatar.className = `avatar ${kind}`;
-      activeAvatar.textContent = av;
-      applyPermissionsUI();
+    function selectRoom(room, title, peer, av = "#", sub = "Guruh") {
+      activeRoom = room; activePeer = peer;
+      activeChatTitle.textContent = title; activeChatSub.textContent = sub; activeAvatar.textContent = av;
+      setView("chat");
       renderSidebar();
       subscribeRoom(room);
     }
@@ -662,323 +660,309 @@
       unsubscribeMsgs = onSnapshot(q, snap => {
         messagesListEl.innerHTML = "";
         const viewerUid = inspectUid || currentUid;
-
         snap.forEach(d => {
           const m = d.data();
           const div = document.createElement("div");
-          const isBot = m.from === "bot";
-          const isMine = m.from === viewerUid;
-
+          const isBot = m.from === "bot", isMine = m.from === viewerUid;
           div.className = "msg" + (isBot ? " bot" : isMine ? " mine" : "");
+          div.innerHTML = `<div class="msg-meta">${isBot ? "🤖 BOT" : (profiles[m.from] || m.from)}</div>`;
+          if (m.text) div.insertAdjacentHTML("beforeend", `<div>${m.text.replace(/</g, "&lt;")}</div>`);
+          if (m.image) div.insertAdjacentHTML("beforeend", `<img src="${m.image}" alt="Rasm" />`);
+          if (m.file?.data) div.insertAdjacentHTML("beforeend", `<a href="${m.file.data}" download="${m.file.name}" style="color:#93c5fd;">📎 ${m.file.name}</a>`);
+          if (m.voice) div.insertAdjacentHTML("beforeend", `<audio controls src="${m.voice}"></audio>`);
 
-          const meta = document.createElement("div");
-          meta.className = "msg-meta";
-          meta.textContent = isBot ? "🤖 BOT" : (profiles[m.from] || m.from);
-          div.appendChild(meta);
-
-          if (m.text) {
-            const body = document.createElement("div");
-            body.textContent = m.text;
-            div.appendChild(body);
-          }
-          if (m.image) {
-            const img = document.createElement("img");
-            img.src = m.image;
-            img.alt = "Rasm";
-            div.appendChild(img);
-          }
-          if (m.file?.data) {
-            const a = document.createElement("a");
-            a.className = "file-chip";
-            a.href = m.file.data;
-            a.download = m.file.name || "fayl";
-            a.textContent = `📎 ${m.file.name || "Fayl"}`;
-            div.appendChild(a);
-          }
-          if (m.voice) {
-            const audio = document.createElement("audio");
-            audio.controls = true;
-            audio.src = m.voice;
-            div.appendChild(audio);
-          }
-
+          const rx = document.createElement("div");
+          rx.className = "reactions";
+          ["👍", "❤️", "😂"].forEach(em => {
+            const cnt = m.reactions?.[em]?.length || 0;
+            const chip = document.createElement("span");
+            chip.className = "react-chip";
+            chip.textContent = `${em}${cnt ? " " + cnt : ""}`;
+            chip.onclick = async () => {
+              if (isInspectMode()) return;
+              const ref = doc(db, "chats", room, "messages", d.id);
+              const cur = (await getDoc(ref)).data()?.reactions || {};
+              const arr = new Set(cur[em] || []);
+              arr.has(currentUid) ? arr.delete(currentUid) : arr.add(currentUid);
+              cur[em] = [...arr];
+              await setDoc(ref, { reactions: cur }, { merge: true });
+            };
+            rx.appendChild(chip);
+          });
+          div.appendChild(rx);
           messagesListEl.appendChild(div);
         });
         messagesListEl.scrollTop = messagesListEl.scrollHeight;
       });
     }
 
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+    // Mafia lobby & actions
+    async function updateLobby(join) {
+      if (isInspectMode()) return;
+      const set = new Set(gameState.lobby || []);
+      join ? set.add(currentUid) : set.delete(currentUid);
+      const hist = [...(gameState.history || []), `${profiles[currentUid] || currentUid} lobbiga ${join ? "qo‘shildi" : "chiqdi"}`];
+      await setDoc(doc(db, "games", "current"), { lobby: [...set], history: hist.slice(-20) }, { merge: true });
     }
-
-    emojiToggleBtn.addEventListener("click", () => {
-      if (!messageInput.disabled) emojiBar.classList.toggle("show");
-    });
-
-    imageBtn.addEventListener("click", () => {
-      if (!messageInput.disabled) imageInput.click();
-    });
-
-    fileBtn.addEventListener("click", () => {
-      if (!messageInput.disabled) fileInput.click();
-    });
-
-    imageInput.addEventListener("change", async () => {
-      const file = imageInput.files?.[0];
-      imageInput.value = "";
-      if (!file || isInspectMode() || activeRoom.startsWith("bot_")) return;
-      if (file.size > 750_000) {
-        alert("Rasm hajmi 750 KB dan kichik bo‘lsin.");
-        return;
-      }
-      const dataUrl = await readFileAsDataURL(file);
-      await addDoc(collection(db, "chats", activeRoom, "messages"), {
-        from: currentUid,
-        image: dataUrl,
-        time: serverTimestamp()
-      });
-    });
-
-    fileInput.addEventListener("change", async () => {
-      const file = fileInput.files?.[0];
-      fileInput.value = "";
-      if (!file || isInspectMode() || activeRoom.startsWith("bot_")) return;
-      if (file.size > 750_000) {
-        alert("Fayl hajmi 750 KB dan kichik bo‘lsin.");
-        return;
-      }
-      const dataUrl = await readFileAsDataURL(file);
-      await addDoc(collection(db, "chats", activeRoom, "messages"), {
-        from: currentUid,
-        file: { name: file.name, data: dataUrl },
-        time: serverTimestamp()
-      });
-    });
-
-    voiceBtn.addEventListener("click", async () => {
-      if (isInspectMode() || activeRoom.startsWith("bot_")) return;
-
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        alert("Brauzer ovoz yozishni qo‘llamaydi.");
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => {
-          if (e.data.size > 0) audioChunks.push(e.data);
-        };
-        mediaRecorder.onstop = async () => {
-          stream.getTracks().forEach(t => t.stop());
-          voiceBtn.classList.remove("recording");
-          voiceBtn.textContent = "🎙️";
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
-          if (blob.size > 750_000) {
-            alert("Ovozli xabar juda uzun.");
-            return;
-          }
-          const dataUrl = await readFileAsDataURL(blob);
-          await addDoc(collection(db, "chats", activeRoom, "messages"), {
-            from: currentUid,
-            voice: dataUrl,
-            time: serverTimestamp()
-          });
-        };
-        mediaRecorder.start();
-        voiceBtn.classList.add("recording");
-        voiceBtn.textContent = "⏹️";
-      } catch {
-        alert("Mikrofon ruxsati berilmadi.");
-      }
-    });
-
-    async function sendVote(answer) {
-      if (isInspectMode() || activeRoom !== "mafia") return;
-      await setDoc(doc(db, "games", "current", "votes", currentUid), {
-        round: Number(gameState.round) || 1,
-        answer: Boolean(answer),
-        at: serverTimestamp()
-      });
-      alert(answer ? "Ovoz: Ha" : "Ovoz: Yo‘q");
-    }
-
-    voteYesBtn.addEventListener("click", () => sendVote(true));
-    voteNoBtn.addEventListener("click", () => sendVote(false));
-
-    nightActionBtn.addEventListener("click", async () => {
-      if (isInspectMode() || activeRoom !== "mafia") return;
-      const target = nightTargetSelect.value;
-      if (!target) return;
+    document.getElementById("joinLobbyBtn").onclick = () => updateLobby(true);
+    document.getElementById("leaveLobbyBtn").onclick = () => updateLobby(false);
+    document.getElementById("startMafiaBtn").onclick = async () => {
+      if (!isAdmin || isInspectMode()) return;
+      const hist = [...(gameState.history || []), `Raund ${gameState.round} boshlandi (night)`];
+      await setDoc(doc(db, "games", "current"), { phase: "night", history: hist.slice(-20) }, { merge: true });
+    };
+    document.getElementById("voteYesBtn").onclick = async () => {
+      if (isInspectMode()) return;
+      await setDoc(doc(db, "games", "current", "votes", currentUid), { round: gameState.round, answer: true, at: serverTimestamp() });
+      alert("Ovoz: Ha");
+    };
+    document.getElementById("voteNoBtn").onclick = async () => {
+      if (isInspectMode()) return;
+      await setDoc(doc(db, "games", "current", "votes", currentUid), { round: gameState.round, answer: false, at: serverTimestamp() });
+      alert("Ovoz: Yo‘q");
+    };
+    document.getElementById("nightActionBtn").onclick = async () => {
+      if (isInspectMode() || !nightTargetSelect.value) return;
       await setDoc(doc(db, "games", "current", "actions", currentUid), {
-        round: Number(gameState.round) || 1,
-        night: Number(gameState.night) || 1,
-        role: nightRoleSelect.value,
-        target,
-        at: serverTimestamp()
+        round: gameState.round, night: gameState.night, role: document.getElementById("nightRoleSelect").value, target: nightTargetSelect.value, at: serverTimestamp()
       });
       alert("Tungi harakat yuborildi.");
-    });
-
-    dayVoteBtn.addEventListener("click", async () => {
-      if (isInspectMode() || activeRoom !== "mafia") return;
-      const target = dayTargetSelect.value;
-      if (!target) return;
+    };
+    document.getElementById("dayVoteBtn").onclick = async () => {
+      if (isInspectMode() || !dayTargetSelect.value) return;
       await setDoc(doc(db, "games", "current", "dayVotes", currentUid), {
-        round: Number(gameState.round) || 1,
-        day: Number(gameState.day) || 1,
-        target,
-        at: serverTimestamp()
+        round: gameState.round, day: gameState.day, target: dayTargetSelect.value, at: serverTimestamp()
       });
       alert("Kunduzgi ovoz berildi.");
-    });
-
-    setPhaseBtn.addEventListener("click", async () => {
+    };
+    document.getElementById("setPhaseBtn").onclick = async () => {
       if (!isAdmin || isInspectMode()) return;
-      await setDoc(doc(db, "games", "current"), {
-        ...gameState,
-        phase: phaseSelect.value
-      }, { merge: true });
-    });
-
-    nextRoundBtn.addEventListener("click", async () => {
+      await setDoc(doc(db, "games", "current"), { phase: phaseSelect.value }, { merge: true });
+    };
+    document.getElementById("nextRoundBtn").onclick = async () => {
       if (!isAdmin || isInspectMode()) return;
-      const nextRound = (Number(gameState.round) || 1) + 1;
-      await setDoc(doc(db, "games", "current"), {
-        ...gameState,
-        round: nextRound,
-        night: nextRound,
-        day: nextRound,
-        phase: "night"
-      }, { merge: true });
-    });
-
-    botAnnounceBtn.addEventListener("click", async () => {
+      const r = (Number(gameState.round) || 1) + 1;
+      await setDoc(doc(db, "games", "current"), { round: r, night: r, day: r, phase: "night" }, { merge: true });
+    };
+    document.getElementById("botAnnounceBtn").onclick = async () => {
       if (!isAdmin || isInspectMode()) return;
       const text = prompt("Bot e'lon matni:");
-      if (!text || !text.trim()) return;
-      await addDoc(collection(db, "chats", "mafia", "messages"), {
-        from: "bot",
-        text: text.trim(),
-        time: serverTimestamp()
-      });
+      if (!text?.trim()) return;
+      await addDoc(collection(db, "chats", "umumiy", "messages"), { from: "bot", text: text.trim(), time: serverTimestamp() });
+    };
+
+    // Navigation buttons
+    railChat.onclick = () => setView("chat");
+    railMafia.onclick = () => setView("mafia");
+    railGames.onclick = () => setView("games");
+    document.getElementById("topMafiaBtn").onclick = () => setView("mafia");
+    document.getElementById("topGamesBtn").onclick = () => setView("games");
+    document.getElementById("backToChatFromMafia").onclick = () => setView("chat");
+    document.getElementById("goGamesFromMafia").onclick = () => setView("games");
+    document.getElementById("goMafiaFromGames").onclick = () => setView("mafia");
+    document.getElementById("backToChatFromGames").onclick = () => setView("chat");
+
+    // Game tabs
+    document.querySelectorAll(".game-tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".game-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tabSnake").style.display = btn.dataset.tab === "snake" ? "flex" : "none";
+        document.getElementById("tabXo").style.display = btn.dataset.tab === "xo" ? "flex" : "none";
+        document.getElementById("tabSpeed").style.display = btn.dataset.tab === "speed" ? "flex" : "none";
+      };
     });
 
-    adminSelect.addEventListener("change", () => {
-      inspectUid = adminSelect.value || null;
-      const baseUid = inspectUid || currentUid;
-      applyPermissionsUI();
-      renderSidebar();
-      selectRoom(`bot_${baseUid}`, inspectUid ? `Bot: ${profiles[inspectUid] || inspectUid}` : "Bot oqimi", null, "bot", "🤖");
-    });
-
-    exitInspectBtn.addEventListener("click", () => {
-      inspectUid = null;
-      adminSelect.value = "";
-      applyPermissionsUI();
-      renderSidebar();
-      selectRoom("umumiy", "Umumiy chat", null, "room", "🌐");
-    });
-
-    banBtn.addEventListener("click", async () => {
-      if (!isAdmin) return;
-      const target = inspectUid || activePeer;
-      if (!target || ADMINS.includes(target)) return;
-      const ref = doc(db, "bans", target);
-      const snap = await getDoc(ref);
-      if (snap.exists()) {
-        await deleteDoc(ref);
-        alert(`${target} ban'dan olindi.`);
-      } else {
-        await setDoc(ref, { until: null, by: currentUid });
-        alert(`${target} ban qilindi.`);
+    // 1. Snake
+    const canvas = document.getElementById("snakeCanvas");
+    const ctx = canvas.getContext("2d");
+    const box = 16;
+    let snake = [{ x: 160, y: 160 }], dir = "RIGHT", food = { x: 80, y: 80 }, score = 0, best = 0, snakeLoop = null;
+    function drawSnake() {
+      ctx.fillStyle = "#020604"; ctx.fillRect(0, 0, 320, 320);
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(food.x, food.y, box, box);
+      snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? "#34d399" : "#10b981"; ctx.fillRect(s.x, s.y, box - 1, box - 1); });
+    }
+    function stepSnake() {
+      const h = { ...snake[0] };
+      if (dir === "UP") h.y -= box; if (dir === "DOWN") h.y += box;
+      if (dir === "LEFT") h.x -= box; if (dir === "RIGHT") h.x += box;
+      if (h.x < 0 || h.y < 0 || h.x >= 320 || h.y >= 320 || snake.some(s => s.x === h.x && s.y === h.y)) {
+        clearInterval(snakeLoop); snakeLoop = null;
+        document.getElementById("snakeScore").textContent = `O‘yin tugadi! Ochko: ${score} | Rekord: ${best}`;
+        return;
       }
+      snake.unshift(h);
+      if (h.x === food.x && h.y === food.y) {
+        score++; best = Math.max(best, score);
+        food = { x: Math.floor(Math.random() * 20) * box, y: Math.floor(Math.random() * 20) * box };
+        document.getElementById("snakeScore").textContent = `Ochko: ${score} | Rekord: ${best}`;
+      } else snake.pop();
+      drawSnake();
+    }
+    function setDir(d) {
+      const opp = { UP: "DOWN", DOWN: "UP", LEFT: "RIGHT", RIGHT: "LEFT" };
+      if (opp[d] !== dir) dir = d;
+    }
+    document.getElementById("snakeStartBtn").onclick = () => {
+      clearInterval(snakeLoop);
+      snake = [{ x: 160, y: 160 }]; dir = "RIGHT"; score = 0;
+      document.getElementById("snakeScore").textContent = `Ochko: 0 | Rekord: ${best}`;
+      drawSnake();
+      snakeLoop = setInterval(stepSnake, 120);
+    };
+    document.querySelectorAll(".pad-dir").forEach(b => { b.onclick = () => setDir(b.dataset.dir); });
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowUp") setDir("UP"); if (e.key === "ArrowDown") setDir("DOWN");
+      if (e.key === "ArrowLeft") setDir("LEFT"); if (e.key === "ArrowRight") setDir("RIGHT");
     });
+    drawSnake();
 
-    blockBtn.addEventListener("click", async () => {
-      if (isInspectMode() || !activePeer) return;
-      const ref = doc(db, "blocks", currentUid);
-      const snap = await getDoc(ref);
-      const currentMap = snap.exists() ? (snap.data().users || {}) : {};
-      currentMap[activePeer] = !currentMap[activePeer];
-      await setDoc(ref, { users: currentMap, updatedAt: serverTimestamp() });
-      alert(currentMap[activePeer] ? "Foydalanuvchi bloklandi." : "Blokdan chiqarildi.");
-    });
+    // 2. X-O
+    let board = Array(9).fill(""), turn = "X", vsBot = true, xoOver = false;
+    const xoGrid = document.getElementById("xoGrid"), xoStatus = document.getElementById("xoStatus");
+    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    function checkWin() {
+      for (const [a,b,c] of WINS) if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+      return board.every(Boolean) ? "DRAW" : null;
+    }
+    function renderXo() {
+      xoGrid.innerHTML = "";
+      board.forEach((v, i) => {
+        const b = document.createElement("button");
+        b.className = "xo-cell"; b.textContent = v; b.type = "button";
+        b.onclick = () => {
+          if (v || xoOver) return;
+          board[i] = turn;
+          let res = checkWin();
+          if (!res && vsBot) {
+            const empty = board.map((x, idx) => x ? -1 : idx).filter(x => x >= 0);
+            if (empty.length) board[empty[Math.floor(Math.random() * empty.length)]] = "O";
+            res = checkWin();
+          } else if (!res) turn = turn === "X" ? "O" : "X";
+          if (res) { xoOver = true; xoStatus.textContent = res === "DRAW" ? "Durang!" : `Yutdi: ${res}`; }
+          else xoStatus.textContent = `Navbat: ${vsBot ? "X" : turn}`;
+          renderXo();
+        };
+        xoGrid.appendChild(b);
+      });
+    }
+    function resetXo() { board = Array(9).fill(""); turn = "X"; xoOver = false; xoStatus.textContent = "Navbat: X"; renderXo(); }
+    document.getElementById("xoModeBot").onclick = () => { vsBot = true; resetXo(); };
+    document.getElementById("xoMode2p").onclick = () => { vsBot = false; resetXo(); };
+    document.getElementById("xoReset").onclick = resetXo;
+    renderXo();
 
-    composerForm.addEventListener("submit", async (e) => {
+    // 3. Speed Clicker
+    const arena = document.getElementById("speedArena"), speedStats = document.getElementById("speedStats");
+    let sBall = 0, sBest = 0, sTimer = null;
+    document.getElementById("speedStartBtn").onclick = () => {
+      clearInterval(sTimer);
+      sBall = 0; let t = 15;
+      arena.innerHTML = "";
+      const dot = document.createElement("button");
+      dot.className = "target-dot"; dot.type = "button";
+      const moveDot = () => {
+        dot.style.left = Math.random() * (arena.clientWidth - 48) + "px";
+        dot.style.top = Math.random() * (arena.clientHeight - 48) + "px";
+      };
+      dot.onclick = () => { sBall++; sBest = Math.max(sBest, sBall); moveDot(); speedStats.textContent = `Ball: ${sBall} | Vaqt: ${t}s | Rekord: ${sBest}`; };
+      arena.appendChild(dot); moveDot();
+      speedStats.textContent = `Ball: 0 | Vaqt: 15s | Rekord: ${sBest}`;
+      sTimer = setInterval(() => {
+        t--;
+        speedStats.textContent = `Ball: ${sBall} | Vaqt: ${t}s | Rekord: ${sBest}`;
+        if (t <= 0) { clearInterval(sTimer); arena.innerHTML = ""; }
+      }, 1000);
+    };
+
+    // Media & composer
+    emojiBar.innerHTML = EMOJIS.map(e => `<button type="button" style="font-size:18px;padding:4px 8px;">${e}</button>`).join("");
+    emojiBar.querySelectorAll("button").forEach(b => { b.onclick = () => { messageInput.value += b.textContent; messageInput.focus(); }; });
+    emojiToggleBtn.onclick = () => { if (!messageInput.disabled) emojiBar.classList.toggle("show"); };
+    imageBtn.onclick = () => { if (!messageInput.disabled) imageInput.click(); };
+    fileBtn.onclick = () => { if (!messageInput.disabled) fileInput.click(); };
+
+    const toDataUrl = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    imageInput.onchange = async () => {
+      const f = imageInput.files?.[0]; imageInput.value = "";
+      if (!f || f.size > 750_000 || isInspectMode()) return;
+      await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, image: await toDataUrl(f), time: serverTimestamp() });
+    };
+    fileInput.onchange = async () => {
+      const f = fileInput.files?.[0]; fileInput.value = "";
+      if (!f || f.size > 750_000 || isInspectMode()) return;
+      await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, file: { name: f.name, data: await toDataUrl(f) }, time: serverTimestamp() });
+    };
+    voiceBtn.onclick = async () => {
+      if (isInspectMode()) return;
+      if (mediaRecorder?.state === "recording") { mediaRecorder.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = []; mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          voiceBtn.classList.remove("recording"); voiceBtn.textContent = "🎙️";
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          if (blob.size <= 750_000) await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, voice: await toDataUrl(blob), time: serverTimestamp() });
+        };
+        mediaRecorder.start(); voiceBtn.classList.add("recording"); voiceBtn.textContent = "⏹️";
+      } catch { alert("Mikrofon ruxsati berilmadi."); }
+    };
+
+    composerForm.onsubmit = async e => {
       e.preventDefault();
       if (isInspectMode() || activeRoom.startsWith("bot_")) return;
       const text = messageInput.value.trim();
       if (!text) return;
-
-      await addDoc(collection(db, "chats", activeRoom, "messages"), {
-        from: currentUid,
-        text,
-        time: serverTimestamp()
-      });
+      await addDoc(collection(db, "chats", activeRoom, "messages"), { from: currentUid, text, time: serverTimestamp() });
       messageInput.value = "";
-    });
+    };
 
-    searchInput.addEventListener("input", renderSidebar);
-
-    loginBtn.addEventListener("click", async () => {
+    adminSelect.onchange = () => {
+      inspectUid = adminSelect.value || null;
+      applyPermissionsUI(); renderSidebar();
+      selectRoom(`bot_${inspectUid || currentUid}`, inspectUid ? `Bot: ${profiles[inspectUid] || inspectUid}` : "Bot oqimi", null, "🤖", "Bildirishnomalar");
+    };
+    exitInspectBtn.onclick = () => { inspectUid = null; adminSelect.value = ""; applyPermissionsUI(); renderSidebar(); selectRoom("umumiy", "# Umumiy chat", null, "#", "Hamma uchun guruh"); };
+    banBtn.onclick = async () => {
+      const target = inspectUid || activePeer;
+      if (!isAdmin || !target || ADMINS.includes(target)) return;
+      const ref = doc(db, "bans", target);
+      (await getDoc(ref)).exists() ? await deleteDoc(ref) : await setDoc(ref, { until: null, by: currentUid });
+      alert(`${target} ban holati yangilandi.`);
+    };
+    blockBtn.onclick = async () => {
+      if (isInspectMode() || !activePeer) return;
+      const ref = doc(db, "blocks", currentUid);
+      const map = (await getDoc(ref)).data()?.users || {};
+      map[activePeer] = !map[activePeer];
+      await setDoc(ref, { users: map, updatedAt: serverTimestamp() });
+      alert(map[activePeer] ? "Bloklandi." : "Blokdan chiqarildi.");
+    };
+    searchInput.oninput = renderSidebar;
+    loginBtn.onclick = async () => {
       authError.textContent = "";
-      const rawLogin = loginInput.value.trim().toLowerCase();
-      const email = rawLogin.includes("@") ? rawLogin : `${rawLogin}@mychat.uz`;
-      try {
-        await signInWithEmailAndPassword(auth, email, passwordInput.value);
-      } catch (err) {
-        authError.textContent = err.message;
-      }
-    });
+      const raw = loginInput.value.trim().toLowerCase();
+      try { await signInWithEmailAndPassword(auth, raw.includes("@") ? raw : `${raw}@mychat.uz`, passwordInput.value); }
+      catch (e) { authError.textContent = e.message; }
+    };
+    const doLogout = async () => { unsubscribeMsgs?.(); unsubscribeGame?.(); await signOut(auth); };
+    logoutBtn.onclick = doLogout; railLogout.onclick = doLogout;
 
-    logoutBtn.addEventListener("click", async () => {
-      if (unsubscribeMsgs) unsubscribeMsgs();
-      if (unsubscribeGame) unsubscribeGame();
-      await signOut(auth);
-    });
-
-    renderEmojiBar();
-
-    onAuthStateChanged(auth, async (user) => {
+    onAuthStateChanged(auth, async user => {
       if (!user || !user.email?.endsWith("@mychat.uz")) {
-        currentUid = null;
-        isAdmin = false;
-        inspectUid = null;
-        appScreen.style.display = "none";
-        authScreen.style.display = "flex";
-        return;
+        currentUid = null; isAdmin = false; inspectUid = null;
+        appScreen.style.display = "none"; authScreen.style.display = "flex"; return;
       }
-
-      currentUid = user.email.split("@")[0];
-      isAdmin = ADMINS.includes(currentUid);
-      inspectUid = null;
-
-      authScreen.style.display = "none";
-      appScreen.style.display = "grid";
-
-      const profSnap = await getDocs(collection(db, "profiles"));
-      profiles = {};
-      profSnap.forEach(d => { profiles[d.id] = d.data().name || d.id; });
-
-      populateAdminSelect();
-      populateTargetSelects();
-      subscribeGameState();
-      applyPermissionsUI();
-      renderSidebar();
-      selectRoom("umumiy", "Umumiy chat", null, "room", "🌐");
+      currentUid = user.email.split("@")[0]; isAdmin = ADMINS.includes(currentUid); inspectUid = null;
+      authScreen.style.display = "none"; appScreen.style.display = "grid";
+      const snap = await getDocs(collection(db, "profiles"));
+      profiles = {}; snap.forEach(d => { profiles[d.id] = d.data().name || d.id; });
+      populateAdminSelect(); populateTargetSelects(); subscribeGameState();
+      applyPermissionsUI(); renderSidebar();
+      selectRoom("umumiy", "# Umumiy chat", null, "#", "Hamma uchun guruh");
     });
   </script>
 </body>
